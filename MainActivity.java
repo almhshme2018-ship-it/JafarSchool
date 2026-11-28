@@ -1113,7 +1113,8 @@ public class MainActivity extends Activity {
             row.setOrientation(LinearLayout.VERTICAL);
             row.setPadding(dp(8), dp(6), dp(8), dp(6));
             row.setBackground(rounded(WHITE, 10));
-            row.addView(tv(studentName + (db.attendanceStatus(studentId, date).isEmpty() ? "\nلم يسجل" : "\nالحالة: " + db.attendanceStatus(studentId, date)), 14, true));
+            TextView statusLabel = tv(studentName + (db.attendanceStatus(studentId, date).isEmpty() ? "\nلم يسجل" : "\nالحالة: " + db.attendanceStatus(studentId, date)), 14, true);
+            row.addView(statusLabel);
 
             LinearLayout actions = new LinearLayout(this);
             actions.setOrientation(LinearLayout.HORIZONTAL);
@@ -1134,6 +1135,7 @@ public class MainActivity extends Activity {
                         return;
                     }
                     boolean saved = db.setAttendanceForDate(studentId, date, status);
+                    if (saved) statusLabel.setText(studentName + "\nالحالة: " + status);
                     Toast.makeText(this, saved ? "تم تسجيل " + status : "تعذر حفظ الحضور", Toast.LENGTH_SHORT).show();
                 });
             }
