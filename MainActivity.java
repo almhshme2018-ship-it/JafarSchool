@@ -593,47 +593,21 @@ public class MainActivity extends Activity {
 
     void students() {
         page("👨‍🎓 الطلاب");
-
-        EditText search = edit("ابحث باسم الطالب أو رقمه");
-        content.addView(search, new LinearLayout.LayoutParams(-1, dp(52)));
-
-        if (admin()) {
-            Button add = btn("＋ إضافة طالب");
-            content.addView(add, new LinearLayout.LayoutParams(-1, dp(52)));
-            add.setOnClickListener(v -> studentDialog(null));
-        }
-
-        LinearLayout list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        content.addView(list);
-
-        Runnable refresh = () -> {
-            list.removeAllViews();
-            ArrayList<String[]> results = db.students(search.getText().toString().trim());
-            if (results == null || results.isEmpty()) {
-                TextView empty = tv(search.getText().toString().trim().isEmpty()
-                    ? "لا يوجد طلاب مسجلون بعد." : "لا توجد نتائج مطابقة للبحث.", 14, false);
-                empty.setGravity(Gravity.CENTER);
-                empty.setPadding(dp(12), dp(24), dp(12), dp(24));
-                list.addView(empty, new LinearLayout.LayoutParams(-1, -2));
-                return;
-            }
-            for (String[] s : results) {
-                if (s == null || s.length < 4) continue;
-                Button b = btn(s[0] + "\nالرقم: " + s[1] + " | الصف: " + s[2] + " / " + s[3]);
-                b.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
-                list.addView(b, new LinearLayout.LayoutParams(-1, dp(68)));
-                String id = s[1];
-                b.setOnClickListener(v -> navigateTo(() -> studentDetails(id)));
+        EditText search=edit("ابحث باسم الطالب أو رقمه أو صفه");
+        content.addView(search,new LinearLayout.LayoutParams(-1,dp(52)));
+        if(admin()){Button add=btn("＋ إضافة طالب");content.addView(add,new LinearLayout.LayoutParams(-1,dp(52)));add.setOnClickListener(v->studentDialog(null));}
+        LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);content.addView(list);
+        Runnable refresh=()->{
+            list.removeAllViews();ArrayList<String[]> results=db.students(search.getText().toString().trim());
+            if(results==null||results.isEmpty()){TextView empty=tv(search.getText().toString().trim().isEmpty()?"لا يوجد طلاب مسجلون بعد.":"لا توجد نتائج مطابقة للبحث.",14,false);empty.setGravity(Gravity.CENTER);empty.setPadding(dp(12),dp(24),dp(12),dp(24));list.addView(empty,new LinearLayout.LayoutParams(-1,-2));return;}
+            for(String[] s:results){if(s==null||s.length<4)continue;
+                LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(14),dp(12),dp(14),dp(12));card.setBackground(rounded(WHITE,18));card.setElevation(dp(2));
+                card.addView(tv("👨‍🎓  "+s[0],16,true));card.addView(tv("رقم الطالب: "+s[1],13,false));card.addView(tv("الصف: "+s[2]+"  •  الشعبة: "+s[3],14,true));
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(3),dp(5),dp(3),dp(5));list.addView(card,lp);
+                String id=s[1];card.setClickable(true);card.setOnClickListener(v->navigateTo(()->studentDetails(id)));
             }
         };
-
-        search.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            public void onTextChanged(CharSequence s, int start, int before, int count) { refresh.run(); }
-            public void afterTextChanged(Editable e) {}
-        });
-
+        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){refresh.run();}public void afterTextChanged(Editable e){}});
         refresh.run();
     }
 
