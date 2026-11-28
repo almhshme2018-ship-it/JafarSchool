@@ -871,6 +871,12 @@ public class MainActivity extends Activity {
 
             int sem = semester.getSelectedItemPosition() + 1;
             ArrayList<String[]> students = studentsForClass(grade, classroom);
+            int recorded = 0;
+            int expected = students.size() * subjectsList().size();
+            for (String[] student : students) for (String subject : subjectsList()) if (db.hasScoreRecord(student[1], subject, sem)) recorded++;
+            TextView progress = tv("اكتمال إدخال الدرجات: " + recorded + " من " + expected + " سجل (" + (expected == 0 ? 0 : (recorded * 100 / expected)) + "%)", 14, true);
+            progress.setGravity(Gravity.CENTER);
+            table.addView(progress);
 
             if (students.isEmpty()) {
                 table.addView(tv("لا يوجد طلاب في هذا الصف والشعبة.", 14, true));
