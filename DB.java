@@ -686,18 +686,26 @@ public class DB extends SQLiteOpenHelper {
     public boolean addSubject(String name) {
         if (name == null || name.trim().isEmpty()) return false;
         ContentValues v = new ContentValues(); v.put("name", name.trim());
-        return getWritableDatabase().insert("subjects", null, v) != -1;
+        try { return getWritableDatabase().insert("subjects", null, v) != -1; }
+        catch (Exception e) { return false; }
     }
     public boolean renameSubject(String oldName, String newName) {
         if (oldName == null || newName == null || newName.trim().isEmpty()) return false;
+        String clean = newName.trim();
+        if (oldName.equals(clean)) return true;
         SQLiteDatabase database=getWritableDatabase(); database.beginTransaction();
         try {
-            ContentValues v=new ContentValues();v.put("subject",newName.trim());
+            Cursor exists = database.rawQuery("SELECT 1 FROM subjects WHERE name=? LIMIT 1", new String[]{clean});
+            boolean duplicate = exists.moveToFirst(); exists.close();
+            if (duplicate) return false;
+            ContentValues v=new ContentValues();v.put("subject",clean);
             database.update("scores",v,"subject=?",new String[]{oldName});
-            ContentValues s=new ContentValues();s.put("name",newName.trim());
-            database.update("subjects",s,"name=?",new String[]{oldName});
+            ContentValues s=new ContentValues();s.put("name",clean);
+            int changed = database.update("subjects",s,"name=?",new String[]{oldName});
+            if (changed == 0) return false;
             database.setTransactionSuccessful(); return true;
-        } finally {database.endTransaction();}
+        } catch (Exception e) { return false; }
+        finally {database.endTransaction();}
     }
     public boolean removeSubject(String name) {
         if(name==null)return false; SQLiteDatabase database=getWritableDatabase();database.beginTransaction();
