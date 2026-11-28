@@ -116,9 +116,10 @@ public class MainActivity extends Activity {
         t.setText(text == null ? "" : text);
         t.setTextSize(size);
         t.setTextColor(TEXT);
-        t.setTypeface(null, bold ? Typeface.BOLD : Typeface.NORMAL);
+        t.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
         t.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
-        t.setPadding(dp(12), dp(8), dp(12), dp(8));
+        t.setPadding(dp(14), dp(10), dp(14), dp(10));
+        t.setLineSpacing(dp(2), 1.05f);
         return t;
     }
 
@@ -127,14 +128,15 @@ public class MainActivity extends Activity {
         b.setText(text);
         b.setTextSize(14);
         b.setTextColor(WHITE);
+        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         b.setAllCaps(false);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(8), dp(5), dp(8), dp(5));
+        b.setPadding(dp(12), dp(8), dp(12), dp(8));
         GradientDrawable buttonBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{Color.rgb(18,112,101),Color.rgb(24,143,119)});
-        buttonBg.setCornerRadius(dp(16));
+            new int[]{Color.rgb(12,105,101),Color.rgb(29,155,130)});
+        buttonBg.setCornerRadius(dp(18));
         b.setBackground(buttonBg);
-        b.setElevation(dp(2));
+        b.setElevation(dp(3));
         return b;
     }
 
@@ -153,7 +155,7 @@ public class MainActivity extends Activity {
     void base() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(BG);
+        root.setBackgroundColor(Color.rgb(239, 244, 248));
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         setContentView(root);
     }
@@ -180,8 +182,9 @@ public class MainActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setPadding(dp(5), dp(5), dp(5), dp(5));
-        top.setBackgroundColor(WHITE);
+        top.setPadding(dp(8), dp(7), dp(8), dp(7));
+        top.setBackgroundColor(Color.rgb(255,255,255));
+        top.setElevation(dp(3));
 
         Button back = smallBtn("رجوع ‹", BLUE);
         top.addView(back, new LinearLayout.LayoutParams(dp(82), dp(46)));
@@ -191,7 +194,7 @@ public class MainActivity extends Activity {
         heading.setGravity(Gravity.CENTER);
         top.addView(heading, new LinearLayout.LayoutParams(0, dp(48), 1));
 
-        root.addView(top, new LinearLayout.LayoutParams(-1, dp(58)));
+        root.addView(top, new LinearLayout.LayoutParams(-1, dp(64)));
 
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -210,8 +213,9 @@ public class MainActivity extends Activity {
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(12), dp(10), dp(12), dp(10));
-        card.setBackground(rounded(WHITE, 12));
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setBackground(rounded(WHITE, 18));
+        card.setElevation(dp(2));
 
         card.addView(tv(title, 16, true));
         card.addView(tv(body, 14, false));
@@ -226,7 +230,9 @@ public class MainActivity extends Activity {
         e.setHint(hint);
         e.setTextSize(15);
         e.setSingleLine(true);
-        e.setPadding(dp(10), dp(5), dp(10), dp(5));
+        e.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        e.setPadding(dp(14), dp(10), dp(14), dp(10));
+        e.setBackground(rounded(Color.rgb(248,250,252), 14));
         e.setFocusable(true);
         e.setFocusableInTouchMode(true);
         e.setClickable(true);
