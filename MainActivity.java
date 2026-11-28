@@ -77,8 +77,10 @@ public class MainActivity extends Activity {
                 previous.run();
             } catch (Exception e) {
                 navHistory.clear();
+                Runnable home = this::showHome;
+                navHistory.push(home);
                 Toast.makeText(this, "حدث خلل أثناء الرجوع، تم فتح الصفحة الرئيسية", Toast.LENGTH_LONG).show();
-                showHome();
+                home.run();
             }
             return;
         }
@@ -164,7 +166,11 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             if (!navHistory.isEmpty()) navHistory.pop();
             Toast.makeText(this, "تعذر فتح الصفحة: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            if (navHistory.isEmpty()) showHome();
+            if (navHistory.isEmpty()) {
+                Runnable home = this::showHome;
+                navHistory.push(home);
+                home.run();
+            }
         }
     }
 
