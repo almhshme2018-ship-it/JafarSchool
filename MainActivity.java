@@ -122,7 +122,11 @@ public class MainActivity extends Activity {
         b.setAllCaps(false);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(8), dp(5), dp(8), dp(5));
-        b.setBackground(rounded(BLUE, 14));
+        GradientDrawable buttonBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{Color.rgb(18,112,101),Color.rgb(24,143,119)});
+        buttonBg.setCornerRadius(dp(16));
+        b.setBackground(buttonBg);
+        b.setElevation(dp(2));
         return b;
     }
 
