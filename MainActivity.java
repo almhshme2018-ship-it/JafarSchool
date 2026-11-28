@@ -1946,7 +1946,9 @@ public class MainActivity extends Activity {
         android.content.SharedPreferences pref=getSharedPreferences("exam_header",MODE_PRIVATE);
         EditText right=edit("الجهة اليمنى: الجمهورية و الوزارة و المحافظة");right.setText(pref.getString("right","الجمهورية اليمنية\\nوزارة التربية والتعليم\\nمحافظة: ........"));
         EditText left=edit("الجهة اليسرى: المكتب والمديرية والمدرسة والصف");left.setText(pref.getString("left","مكتب التربية والتعليم مديرية: ........\\nمدرسة: جعفر بن أبي طالب الأساسية\\nالصف:"));
-        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.addView(right);box.addView(left);\n        Button logoBtn=btn("🖼️ اختيار شعار من الهاتف");box.addView(logoBtn);logoBtn.setOnClickListener(v->{Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.setType("image/*");pick.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(pick,PICK_EXAM_LOGO);});\n        Button removeLogo=btn("إزالة الشعار");box.addView(removeLogo);removeLogo.setOnClickListener(v->{getSharedPreferences("exam_header",MODE_PRIVATE).edit().remove("logo").apply();examLogo=null;Toast.makeText(this,"تم إزالة الشعار",Toast.LENGTH_SHORT).show();});
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.addView(right);box.addView(left);
+        Button logoBtn=btn("🖼️ اختيار شعار من الهاتف");box.addView(logoBtn);logoBtn.setOnClickListener(v->{Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.setType("image/*");pick.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(pick,PICK_EXAM_LOGO);});
+        Button removeLogo=btn("إزالة الشعار");box.addView(removeLogo);removeLogo.setOnClickListener(v->{getSharedPreferences("exam_header",MODE_PRIVATE).edit().remove("logo").apply();examLogo=null;Toast.makeText(this,"تم إزالة الشعار",Toast.LENGTH_SHORT).show();});
         new AlertDialog.Builder(this).setTitle("ترويسة بطاقات النتائج").setView(box).setPositiveButton("حفظ",(d,w)->pref.edit().putString("right",right.getText().toString()).putString("left",left.getText().toString()).apply()).setNegativeButton("إلغاء",null).show();
     }
 
