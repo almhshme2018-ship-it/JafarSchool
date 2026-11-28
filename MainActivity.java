@@ -1912,18 +1912,29 @@ public class MainActivity extends Activity {
         android.content.SharedPreferences pref=getSharedPreferences("exam_header",MODE_PRIVATE);
         String rightText=pref.getString("right","الجمهورية اليمنية\nوزارة التربية والتعليم\nمحافظة إب");
         String leftText=pref.getString("left","مكتب التربية والتعليم\nمديرية مذيخرة\nمدرسة جعفر بن أبي طالب الأساسية\nالصف: "+grade+" / "+classroom);
-        p.setTextSize(7.5f);p.setFakeBoldText(true);p.setTextAlign(Paint.Align.RIGHT);
-        drawMultiline(canvas,rightText,right-8,top+13,p,9);
-        p.setTextAlign(Paint.Align.LEFT);drawMultiline(canvas,leftText,left+8,top+13,p,9);
+        // Header background with colored accents and Arabic right-to-left alignment
+        Paint band = new Paint(Paint.ANTI_ALIAS_FLAG);
+        band.setColor(Color.rgb(20, 94, 74));
+        canvas.drawRect(left+4,top+4,right-4,top+49,band);
+        p.setColor(Color.WHITE);p.setTextSize(7.5f);p.setFakeBoldText(true);p.setTextAlign(Paint.Align.RIGHT);
+        drawMultiline(canvas,rightText,right-58,top+13,p,9);
+        p.setTextAlign(Paint.Align.RIGHT);drawMultiline(canvas,leftText,left+145,top+13,p,9);
         p.setTextAlign(Paint.Align.CENTER);
         Bitmap logo = getExamLogo();
         if (logo != null) {
-            Rect dst = new Rect((int)widthCenter(left,right)-22, top+3, (int)widthCenter(left,right)+22, top+39);
+            Rect dst = new Rect((int)widthCenter(left,right)-22, top+6, (int)widthCenter(left,right)+22, top+43);
             canvas.drawBitmap(logo, null, dst, p);
         } else {
-            p.setTextSize(24);canvas.drawText("🦅",widthCenter(left,right),top+30,p);
+            // A simple Yemeni flag-inspired emblem in place of an unsupported emoji glyph
+            Paint emblem=new Paint(Paint.ANTI_ALIAS_FLAG);
+            float cx=widthCenter(left,right),cy=top+24;
+            emblem.setColor(Color.WHITE);canvas.drawCircle(cx,cy,20,emblem);
+            emblem.setColor(Color.rgb(20,94,74));canvas.drawCircle(cx,cy,18,emblem);
+            emblem.setColor(Color.RED);canvas.drawRect(cx-12,cy-9,cx+12,cy-3,emblem);
+            emblem.setColor(Color.WHITE);canvas.drawRect(cx-12,cy-3,cx+12,cy+3,emblem);
+            emblem.setColor(Color.BLACK);canvas.drawRect(cx-12,cy+3,cx+12,cy+9,emblem);
         }
-        p.setTextSize(7);canvas.drawText("الشعار",widthCenter(left,right),top+43,p);p.setFakeBoldText(false);
+        p.setColor(Color.BLACK);p.setTextSize(7);p.setFakeBoldText(false);
     }
     float widthCenter(int l,int r){return (l+r)/2f;}
     void drawMultiline(Canvas c,String str,float x,float y,Paint p,float lineHeight){String[] lines=str.split("\n");for(int i=0;i<Math.min(lines.length,4);i++)c.drawText(lines[i],x,y+i*lineHeight,p);}
@@ -2007,35 +2018,33 @@ public class MainActivity extends Activity {
                     int top = margin + k * (cardHeight + gap);
                     int bottom = top + cardHeight;
 
-                    canvas.drawRect(left, top, right, bottom, border);
-                    canvas.drawRect(left + 3, top + 3, right - 3, bottom - 3, border);
-
-                    text.setTextSize(9);
-                    text.setFakeBoldText(true);
+                    Paint cardBg=new Paint(Paint.ANTI_ALIAS_FLAG);cardBg.setColor(Color.rgb(248,250,255));canvas.drawRect(left,top,right,bottom,cardBg);
+                    Paint cardBorder=new Paint(Paint.ANTI_ALIAS_FLAG);cardBorder.setColor(Color.rgb(20,94,74));cardBorder.setStyle(Paint.Style.STROKE);cardBorder.setStrokeWidth(1.6f);
+                    canvas.drawRect(left,top,right,bottom,cardBorder);canvas.drawRect(left+3,top+3,right-3,bottom-3,cardBorder);
+                    text.setTextSize(9);text.setFakeBoldText(true);
                     drawExamCardHeader(canvas, text, left, right, top, grade, classroom);
 
-                    text.setTextSize(11);
-                    canvas.drawText(
-                        "نتيجة نهاية " + (semester == 1 ? "الفصل الدراسي الأول" : "الفصل الدراسي الثاني"),
-                        width / 2f, top + 48, text
-                    );
+                    Paint titleBand=new Paint(Paint.ANTI_ALIAS_FLAG);titleBand.setColor(Color.rgb(224,239,232));canvas.drawRect(left+4,top+50,right-4,top+59,titleBand);
+                    text.setColor(Color.rgb(20,94,74));text.setTextSize(11);
+                    canvas.drawText("نتيجة نهاية " + (semester == 1 ? "الفصل الدراسي الأول" : "الفصل الدراسي الثاني"),width / 2f, top + 57, text);
+                    text.setColor(Color.BLACK);
 
-                    text.setTextSize(9);
-                    text.setFakeBoldText(false);
-                    canvas.drawText("اسم الطالب: " + studentName, width / 2f, top + 62, text);
-                    canvas.drawText("الصف: " + grade + "     الشعبة: " + classroom + "     الرقم: " + studentId, width / 2f, top + 75, text);
+                    text.setTextSize(9);text.setFakeBoldText(false);text.setTextAlign(Paint.Align.RIGHT);
+                    canvas.drawText("اسم الطالب: " + studentName,right-10,top+69,text);
+                    canvas.drawText("الصف: " + grade + "     الشعبة: " + classroom + "     الرقم: " + studentId,right-10,top+82,text);
+                    text.setTextAlign(Paint.Align.CENTER);
 
                     int tableTop = top + 96;
                     ArrayList<String> subjects = new ArrayList<>(Arrays.asList(db.subjects()));
                     int labelW = 48, usableW = right-left-10-labelW;
                     int cellW = subjects.isEmpty()?1:usableW/subjects.size();
                     int rowH = 18;
-                    text.setTextSize(7);
-                    text.setFakeBoldText(true);
+                    Paint tableHead=new Paint(Paint.ANTI_ALIAS_FLAG);tableHead.setColor(Color.rgb(20,94,74));canvas.drawRect(left+5,tableTop,right-5,tableTop+rowH,tableHead);
+                    text.setColor(Color.WHITE);text.setTextSize(7);text.setFakeBoldText(true);
                     canvas.drawLine(left+5,tableTop,right-5,tableTop,border);
                     canvas.drawText("المادة",left+5+labelW/2f,tableTop+12,text);
                     for(int si=0;si<subjects.size();si++)canvas.drawText(subjects.get(si),left+5+labelW+si*cellW+cellW/2f,tableTop+12,text);
-                    canvas.drawLine(left+5,tableTop+rowH,right-5,tableTop+rowH,border);
+                    canvas.drawLine(left+5,tableTop+rowH,right-5,tableTop+rowH,border);text.setColor(Color.BLACK);
                     double total=0;
                     String[] rowLabels={"المحصلة","الاختبار","المجموع"};
                     for(int ri=0;ri<3;ri++){
@@ -2050,11 +2059,11 @@ public class MainActivity extends Activity {
                         canvas.drawLine(left+5,yy+rowH,right-5,yy+rowH,border);
                     }
                     int y=tableTop+rowH*4, summaryY=y+12;
-                    text.setTextSize(9);text.setFakeBoldText(true);
+                    text.setTextSize(9);text.setFakeBoldText(true);text.setColor(Color.rgb(20,94,74));
                     int subjectCount=subjects.size();
                     canvas.drawText("المجموع: "+formatNumber(total)+" / "+(subjectCount*50),width/2f,summaryY,text);
                     double percentage=subjectCount==0?0:total/(subjectCount*50.0)*100.0;
-                    text.setTextSize(8);text.setFakeBoldText(false);
+                    text.setTextSize(8);text.setFakeBoldText(false);text.setColor(Color.BLACK);
                     canvas.drawText("النسبة: "+formatNumber(percentage)+"%   التقدير: "+DB.gradeFor(percentage)+"   النتيجة: "+(percentage>=50?"ناجح":"راسب"),width/2f,summaryY+11,text);
                     canvas.drawText("الترتيب: "+rankById.getOrDefault(studentId,0)+" / "+students.size(),width/2f,summaryY+22,text);
 
