@@ -18,7 +18,7 @@ import android.util.Base64;
 public class DB extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "school.db";
-    private static final int DB_VERSION = 5;
+    private static final int DB_VERSION = 6;
 
     public DB(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -34,12 +34,14 @@ public class DB extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // تحديث آمن: إنشاء الجداول الحالية والناقصة دون فقدان البيانات القديمة
         createTables(db);
+        if (oldVersion < 6) db.execSQL("DELETE FROM subjects WHERE name='اللغة الإنجليزية'");
+        for (String subject : new String[]{"قرآن كريم","إسلامية","لغة عربية","رياضيات","علوم","إجتماعيات"}) db.execSQL("INSERT OR IGNORE INTO subjects(name) VALUES('" + subject.replace("'","''") + "')");
         createDefaultUser(db);
     }
 
     private void createTables(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS subjects (name TEXT PRIMARY KEY NOT NULL)");
-        String[] initialSubjects = {"القرآن الكريم","التربية الإسلامية","اللغة العربية","الرياضيات","العلوم","الاجتماعيات","اللغة الإنجليزية"};
+        String[] initialSubjects = {"قرآن كريم","إسلامية","لغة عربية","رياضيات","علوم","إجتماعيات"};
         for (String subject : initialSubjects) db.execSQL("INSERT OR IGNORE INTO subjects(name) VALUES('" + subject.replace("'","''") + "')");
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS students (" +
