@@ -430,7 +430,6 @@ public class MainActivity extends Activity {
 
     void showHome() {
         base();
-        navHistory.clear();
         ScrollView scroll = new ScrollView(this);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
