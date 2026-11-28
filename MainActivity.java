@@ -1518,7 +1518,9 @@ public class MainActivity extends Activity {
             if(y>height-80){document.finishPage(pdfPage);pageNo++;pdfPage=document.startPage(new PdfDocument.PageInfo.Builder(width,height,pageNo).create());canvas=pdfPage.getCanvas();canvas.drawColor(Color.WHITE);y=50;}
             String name=""; for(String[] row:rows)if(row[1].equals(id)){name=row[0];break;}
             int[] t=totals.get(id);
-            paint.setTextAlign(Paint.Align.RIGHT);\n            canvas.drawText(name.length()>28?name.substring(0,28):name,500,y,paint);\n            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTextAlign(Paint.Align.RIGHT);
+            canvas.drawText(name.length()>28?name.substring(0,28):name,500,y,paint);
+            paint.setTextAlign(Paint.Align.CENTER);
             for(int k=0;k<4;k++)canvas.drawText(String.valueOf(t[k]),xs[k+1],y,paint);
             canvas.drawLine(40,y+5,width-40,y+5,paint);y+=24;
         }
@@ -1882,7 +1884,9 @@ public class MainActivity extends Activity {
 
                 currentX -= widths.get(1);
                 canvas.drawRect(currentX, y, currentX + widths.get(1), y + rowHeight, line);
-                p.setTextAlign(Paint.Align.RIGHT);\n                canvas.drawText(sname, currentX + widths.get(1) - 5, y + 15, p);\n                p.setTextAlign(Paint.Align.CENTER);
+                p.setTextAlign(Paint.Align.RIGHT);
+                canvas.drawText(sname, currentX + widths.get(1) - 5, y + 15, p);
+                p.setTextAlign(Paint.Align.CENTER);
 
                 double studentGrandTotal = 0;
                 int headerIndex = 2;
