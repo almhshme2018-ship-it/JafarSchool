@@ -958,22 +958,26 @@ public class MainActivity extends Activity {
     void scoreAuditDialog(String grade, String classroom, int sem) {
         ArrayList<String[]> students = studentsForClass(grade, classroom);
         StringBuilder report = new StringBuilder();
-        int incomplete = 0;
-        for (String[] student : students) {
-            ArrayList<String> missing = new ArrayList<>();
-            for (String subject : subjectsList()) {
-                if (!db.hasScoreRecord(student[1], subject, sem)) missing.add(subject);
-            }
-            if (!missing.isEmpty()) {
-                incomplete++;
-                report.append("• ").append(student[0]).append("\n");
-                report.append("  المواد غير المدخلة: ").append(String.join("، ", missing)).append("\n\n");
-            }
-        }
-        if (incomplete == 0) {
-            report.append("اكتمل وجود سجلات الدرجات لجميع الطلاب والمواد في هذا الفصل.");
+        int incomplete = 0, missingRecords = 0;
+        ArrayList<String> subjects = subjectsList();
+        if (students.isEmpty()) {
+            report.append("لا يوجد طلاب في هذا الصف والشعبة.");
         } else {
-            report.insert(0, "طلاب يحتاجون مراجعة: " + incomplete + " من " + students.size() + "\n\n");
+            for (String[] student : students) {
+                if (student == null || student.length < 2) continue;
+                ArrayList<String> missing = new ArrayList<>();
+                for (String subject : subjects) {
+                    if (!db.hasScoreRecord(student[1], subject, sem)) missing.add(subject);
+                }
+                missingRecords += missing.size();
+                if (!missing.isEmpty()) {
+                    incomplete++;
+                    report.append("• ").append(student[0]).append("\n");
+                    report.append("  المواد غير المدخلة: ").append(String.join("، ", missing)).append("\n\n");
+                }
+            }
+            report.insert(0, "سجلات ناقصة: " + missingRecords + "\nطلاب يحتاجون مراجعة: " + incomplete + " من " + students.size() + "\n\n");
+            if (incomplete == 0) report.append("اكتمل وجود سجلات الدرجات لجميع الطلاب والمواد في هذا الفصل.");
         }
         TextView view = tv(report.toString(), 14, false);
         view.setGravity(Gravity.RIGHT | Gravity.TOP);
