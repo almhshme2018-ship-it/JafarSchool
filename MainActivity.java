@@ -2079,6 +2079,16 @@ public class MainActivity extends Activity {
                     canvas.drawText("مدير المدرسة: ................", width * 3f / 4f, bottom - 8, text);
                 }
 
+                // خطوط قص منقطة بين بطاقات الطلاب لتسهيل فصلها بعد الطباعة
+                Paint cutPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                cutPaint.setColor(Color.GRAY);
+                cutPaint.setStyle(Paint.Style.STROKE);
+                cutPaint.setStrokeWidth(1f);
+                cutPaint.setPathEffect(new DashPathEffect(new float[]{3f, 4f}, 0));
+                for (int cut = 1; cut < 3; cut++) {
+                    float cutY = margin + cut * cardHeight + (cut - 1) * gap + gap / 2f;
+                    canvas.drawLine(margin, cutY, width - margin, cutY, cutPaint);
+                }
                 document.finishPage(pdfPage);
             }
 
