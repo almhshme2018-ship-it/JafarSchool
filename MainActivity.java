@@ -401,8 +401,9 @@ public class MainActivity extends Activity {
         Button login = btn("دخول");
         box.addView(login, new LinearLayout.LayoutParams(-1, dp(52)));
 
-        TextView hint = tv("الحساب الافتراضي: admin / 1234", 12, false);
+        TextView hint = tv("يرجى إدخال بيانات الحساب للمتابعة", 12, false);
         hint.setGravity(Gravity.CENTER);
+        hint.setTextColor(Color.rgb(100, 116, 139));
         box.addView(hint);
 
         login.setOnClickListener(v -> {
