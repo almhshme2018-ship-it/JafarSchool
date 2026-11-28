@@ -810,26 +810,13 @@ public class MainActivity extends Activity {
 
     void grades() {
         page("📊 الدرجات");
-        addCard(
-            "إدخال الدرجات",
-            "اختر الصف والشعبة، ثم اضغط على خانة المادة لإدخال المحصلة والاختبار."
-                + "\nالمحصلة: 20 درجة\nالاختبار: 30 درجة"
-        );
-
-        ArrayList<String[]> classes = allowedClasses();
-        if (classes.isEmpty()) {
-            addCard("لا توجد صفوف متاحة", "أضف الطلاب وحدد صفوفهم وشعبهم أولاً.");
-            return;
-        }
-
-        for (String[] c : classes) {
-            if (c.length < 2) continue;
-            String g = c[0];
-            String cl = c[1];
-
-            Button b = btn("📚 الصف " + g + " - الشعبة " + cl);
-            content.addView(b, new LinearLayout.LayoutParams(-1, dp(54)));
-            b.setOnClickListener(v -> navigateTo(() -> classGrades(g, cl)));
+        addCard("إدخال الدرجات","اختر الصف والشعبة ثم افتح سجل الدرجات.\nالمحصلة: 20 درجة • الاختبار: 30 درجة");
+        ArrayList<String[]> classes=allowedClasses();
+        if(classes.isEmpty()){addCard("لا توجد صفوف متاحة","أضف الطلاب وحدد صفوفهم وشعبهم أولاً.");return;}
+        for(String[] cl:classes){if(cl==null||cl.length<2)continue;String g=cl[0],room=cl[1];ArrayList<String[]> roster=studentsForClass(g,room);
+            LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(16),dp(14),dp(16),dp(14));card.setBackground(rounded(WHITE,20));card.setElevation(dp(2));
+            card.addView(tv("📚 الصف "+g+" • الشعبة "+room,17,true));card.addView(tv("عدد الطلاب: "+(roster==null?0:roster.size()),14,false));TextView action=tv("فتح سجل الدرجات  ›",14,true);action.setTextColor(Color.rgb(18,125,105));card.addView(action);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(3),dp(6),dp(3),dp(6));content.addView(card,lp);card.setClickable(true);card.setOnClickListener(v->navigateTo(()->classGrades(g,room)));
         }
     }
 
