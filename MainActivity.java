@@ -1113,6 +1113,26 @@ public class MainActivity extends Activity {
         attendanceClassForDate(grade, classroom, new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()));
     }
 
+    void confirmBulkAttendance(String grade, String classroom, String date, ArrayList<String[]> students, String status) {
+        if (!admin() && !isTeacher()) {
+            Toast.makeText(this, "ليست لديك صلاحية تسجيل الحضور", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+            .setTitle("تأكيد تسجيل جماعي")
+            .setMessage("سيتم تسجيل " + status + " لجميع الطلاب (" + students.size() + ") في هذا الصف بتاريخ " + date + ".")
+            .setPositiveButton("تأكيد", (dialog, which) -> {
+                int savedCount = 0;
+                for (String[] student : students) {
+                    if (student != null && student.length > 1 && db.setAttendanceForDate(student[1], date, status)) savedCount++;
+                }
+                Toast.makeText(this, "تم حفظ الحالة لـ " + savedCount + " طالب", Toast.LENGTH_LONG).show();
+                attendanceClassForDate(grade, classroom, date);
+            })
+            .setNegativeButton("إلغاء", null)
+            .show();
+    }
+
     void attendanceClassForDate(String grade, String classroom, String date) {
 
         page("الحضور: " + grade + " / " + classroom);
@@ -1128,6 +1148,16 @@ public class MainActivity extends Activity {
         }
 
         addCard("عدد الطلاب", String.valueOf(students.size()));
+
+        LinearLayout bulkActions = new LinearLayout(this);
+        bulkActions.setOrientation(LinearLayout.HORIZONTAL);
+        Button allPresent = smallBtn("تسجيل الجميع حاضر", GREEN);
+        Button allAbsent = smallBtn("تسجيل الجميع غائب", RED);
+        bulkActions.addView(allPresent, new LinearLayout.LayoutParams(0, dp(48), 1));
+        bulkActions.addView(allAbsent, new LinearLayout.LayoutParams(0, dp(48), 1));
+        content.addView(bulkActions);
+        allPresent.setOnClickListener(v -> confirmBulkAttendance(grade, classroom, date, students, "حاضر"));
+        allAbsent.setOnClickListener(v -> confirmBulkAttendance(grade, classroom, date, students, "غائب"));
 
         for (String[] s : students) {
             if (s.length < 2) continue;
