@@ -34,7 +34,15 @@ public class DB extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // تحديث آمن: إنشاء الجداول الحالية والناقصة دون فقدان البيانات القديمة
         createTables(db);
-        if (oldVersion < 6) db.execSQL("DELETE FROM subjects WHERE name='اللغة الإنجليزية'");
+        if (oldVersion < 6) {
+            String[][] mapping = {{"القرآن الكريم","قرآن كريم"},{"التربية الإسلامية","إسلامية"},{"اللغة العربية","لغة عربية"},{"الرياضيات","رياضيات"},{"العلوم","علوم"},{"الاجتماعيات","إجتماعيات"}};
+            for (String[] pair : mapping) {
+                ContentValues score = new ContentValues(); score.put("subject", pair[1]);
+                db.update("scores", score, "subject=?", new String[]{pair[0]});
+                db.delete("subjects", "name=?", new String[]{pair[0]});
+            }
+            db.delete("subjects", "name=?", new String[]{"اللغة الإنجليزية"});
+        }
         for (String subject : new String[]{"قرآن كريم","إسلامية","لغة عربية","رياضيات","علوم","إجتماعيات"}) db.execSQL("INSERT OR IGNORE INTO subjects(name) VALUES('" + subject.replace("'","''") + "')");
         createDefaultUser(db);
     }
