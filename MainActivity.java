@@ -1287,32 +1287,28 @@ public class MainActivity extends Activity {
 
     void timetable() {
         page("📅 الجدول المدرسي");
-        addCard("أيام الدراسة", "السبت، الأحد، الاثنين، الثلاثاء، الأربعاء\nالخميس والجمعة: إجازة");
-
-        android.database.Cursor c = null;
-        try {
-            c = db.getReadableDatabase().rawQuery(
-                "SELECT grade,class,day,period,subject,teacher FROM timetable ORDER BY grade,class,day,period",
-                null
-            );
-
-            if (!c.moveToFirst()) {
-                addCard("الجدول", "لم تتم إضافة حصص إلى الجدول بعد.");
-                return;
-            }
-
-            do {
-                addCard(
-                    "الصف " + c.getString(0) + " / " + c.getString(1),
-                    "اليوم: " + c.getString(2) + "\nالحصة: " + c.getInt(3)
-                        + "\nالمادة: " + c.getString(4) + "\nالمعلم: " + c.getString(5)
-                );
-            } while (c.moveToNext());
-        } catch (Exception e) {
-            addCard("الجدول", "تعذر تحميل الجدول.");
-        } finally {
-            if (c != null) c.close();
-        }
+        addCard("أيام الدراسة","السبت، الأحد، الاثنين، الثلاثاء، الأربعاء\nالخميس والجمعة: إجازة");
+        EditText search=edit("بحث بالصف أو الشعبة أو اليوم أو المادة أو المعلم");
+        content.addView(search,new LinearLayout.LayoutParams(-1,dp(52)));
+        LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);content.addView(list);
+        Runnable refresh=()->{
+            list.removeAllViews();Cursor cursor=null;
+            try{
+                String f=search.getText().toString().trim(),pat="%"+f+"%";
+                cursor=db.getReadableDatabase().rawQuery("SELECT grade,class,day,period,subject,teacher FROM timetable WHERE grade LIKE ? OR class LIKE ? OR day LIKE ? OR subject LIKE ? OR teacher LIKE ? ORDER BY grade,class,day,period",new String[]{pat,pat,pat,pat,pat});
+                if(cursor==null||!cursor.moveToFirst()){TextView empty=tv("لا توجد حصص مطابقة.",14,false);empty.setGravity(Gravity.CENTER);list.addView(empty);return;}
+                do{
+                    LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(15),dp(13),dp(15),dp(13));card.setBackground(rounded(WHITE,18));card.setElevation(dp(2));
+                    card.addView(tv("🏫 الصف "+cursor.getString(0)+" • الشعبة "+cursor.getString(1),16,true));
+                    card.addView(tv("📆 "+cursor.getString(2)+"   |   الحصة "+cursor.getInt(3),14,true));
+                    card.addView(tv("📚 "+cursor.getString(4),15,false));card.addView(tv("👨‍🏫 "+cursor.getString(5),14,false));
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(3),dp(5),dp(3),dp(5));list.addView(card,lp);
+                }while(cursor.moveToNext());
+            }catch(Exception e){addCard("الجدول","تعذر تحميل الجدول.");}
+            finally{if(cursor!=null)cursor.close();}
+        };
+        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){refresh.run();}public void afterTextChanged(Editable e){}});
+        refresh.run();
     }
 
     void announcements() {
