@@ -725,7 +725,7 @@ public class MainActivity extends Activity {
         double grandTotal = 0;
         boolean allPass = true;
 
-        for (String subject : SUBJECTS_7) {
+        for (String subject : subjectsList()) {
             double first = db.getMahsala(id, subject, 1) + db.getExam(id, subject, 1);
             double second = db.getMahsala(id, subject, 2) + db.getExam(id, subject, 2);
             double annual = first + second;
@@ -867,7 +867,7 @@ public class MainActivity extends Activity {
             studentHeading.setGravity(Gravity.CENTER);
             header.addView(studentHeading, new LinearLayout.LayoutParams(dp(155), dp(55)));
 
-            for (String subject : SUBJECTS_7) {
+            for (String subject : subjectsList()) {
                 TextView h = tv(subject, 11, true);
                 h.setGravity(Gravity.CENTER);
                 header.addView(h, new LinearLayout.LayoutParams(dp(125), dp(55)));
@@ -894,7 +894,7 @@ public class MainActivity extends Activity {
                 TextView name = tv(studentName + "\n" + sid, 11, true);
                 row.addView(name, new LinearLayout.LayoutParams(dp(155), dp(66)));
 
-                for (String subject : SUBJECTS_7) {
+                for (String subject : subjectsList()) {
                     double m = db.getMahsala(sid, subject, sem);
                     double e = db.getExam(sid, subject, sem);
                     double total = m + e;
@@ -952,7 +952,7 @@ public class MainActivity extends Activity {
         int incomplete = 0;
         for (String[] student : students) {
             ArrayList<String> missing = new ArrayList<>();
-            for (String subject : SUBJECTS_7) {
+            for (String subject : subjectsList()) {
                 if (!db.hasScoreRecord(student[1], subject, sem)) missing.add(subject);
             }
             if (!missing.isEmpty()) {
@@ -1555,8 +1555,17 @@ public class MainActivity extends Activity {
             .setNegativeButton("إلغاء",null).show();
     }
 
+    ArrayList<String> subjectsList() {
+        ArrayList<String> result = new ArrayList<>();
+        try (Cursor c = db.getReadableDatabase().rawQuery("SELECT name FROM subjects ORDER BY name", null)) {
+            while (c.moveToNext()) result.add(c.getString(0));
+        } catch (Exception ignored) {}
+        if (result.isEmpty()) Collections.addAll(result, "قرآن كريم","إسلامية","لغة عربية","رياضيات","علوم","إجتماعيات");
+        return result;
+    }
+
     boolean annualScoresComplete(String studentId) {
-        for (String subject : SUBJECTS_7) {
+        for (String subject : subjectsList()) {
             if (!db.hasScoreRecord(studentId, subject, 1) || !db.hasScoreRecord(studentId, subject, 2)) return false;
         }
         return true;
@@ -1682,7 +1691,7 @@ public class MainActivity extends Activity {
         boolean allPass = true;
         int y = top + rowHeight;
 
-        for (String subject : SUBJECTS_7) {
+        for (String subject : subjectsList()) {
             double first = db.getMahsala(id, subject, 1) + db.getExam(id, subject, 1);
             double second = db.getMahsala(id, subject, 2) + db.getExam(id, subject, 2);
             double annual = first + second;
@@ -1698,7 +1707,7 @@ public class MainActivity extends Activity {
             canvas.drawText(DB.gradeFor(annual), 130, y - 8, p);
         }
 
-        double max = SUBJECTS_7.length * 100.0;
+        double max = subjectsList().size() * 100.0;
         double percent = grandTotal / max * 100.0;
         y += 35;
 
