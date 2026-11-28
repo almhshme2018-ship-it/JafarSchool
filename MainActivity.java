@@ -903,12 +903,13 @@ public class MainActivity extends Activity {
                 row.addView(name, new LinearLayout.LayoutParams(dp(155), dp(66)));
 
                 for (String subject : subjectsList()) {
+                    boolean hasRecord = db.hasScoreRecord(sid, subject, sem);
                     double m = db.getMahsala(sid, subject, sem);
                     double e = db.getExam(sid, subject, sem);
                     double total = m + e;
 
-                    String label = (m == 0 && e == 0) ? "إدخال" : formatNumber(total) + " /50";
-                    Button cell = smallBtn(label, (m == 0 && e == 0) ? ORANGE : GREEN);
+                    String label = !hasRecord ? "إدخال" : formatNumber(total) + " /50";
+                    Button cell = smallBtn(label, hasRecord ? GREEN : ORANGE);
 
                     LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(125), dp(58));
                     p.setMargins(dp(2), dp(3), dp(2), dp(3));
