@@ -586,13 +586,20 @@ public class MainActivity extends Activity {
 
         Runnable refresh = () -> {
             list.removeAllViews();
-            for (String[] s : db.students(search.getText().toString().trim())) {
-                if (s.length < 4) continue;
-
+            ArrayList<String[]> results = db.students(search.getText().toString().trim());
+            if (results == null || results.isEmpty()) {
+                TextView empty = tv(search.getText().toString().trim().isEmpty()
+                    ? "لا يوجد طلاب مسجلون بعد." : "لا توجد نتائج مطابقة للبحث.", 14, false);
+                empty.setGravity(Gravity.CENTER);
+                empty.setPadding(dp(12), dp(24), dp(12), dp(24));
+                list.addView(empty, new LinearLayout.LayoutParams(-1, -2));
+                return;
+            }
+            for (String[] s : results) {
+                if (s == null || s.length < 4) continue;
                 Button b = btn(s[0] + "\nالرقم: " + s[1] + " | الصف: " + s[2] + " / " + s[3]);
                 b.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
                 list.addView(b, new LinearLayout.LayoutParams(-1, dp(68)));
-
                 String id = s[1];
                 b.setOnClickListener(v -> navigateTo(() -> studentDetails(id)));
             }
