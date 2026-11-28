@@ -1244,39 +1244,39 @@ public class MainActivity extends Activity {
 
     void teachers() {
         page("👨‍🏫 المعلمون");
+        EditText search = edit("بحث بالاسم أو الهاتف أو المادة");
+        content.addView(search,new LinearLayout.LayoutParams(-1,dp(52)));
         if (admin()) {
             Button add = btn("＋ إضافة معلم");
             content.addView(add, new LinearLayout.LayoutParams(-1, dp(52)));
             add.setOnClickListener(v -> teacherDialog());
         }
-
-        android.database.Cursor c = null;
-        try {
-            c = getReadableTeachersCursor();
-            if (c == null || !c.moveToFirst()) {
-                addCard("المعلمون", "لا توجد بيانات معلمين.");
-                return;
-            }
-
-            do {
-                addCard(
-                    c.getString(1),
-                    "الهاتف: " + (c.isNull(2) ? "" : c.getString(2))
-                        + "\nالمادة: " + (c.isNull(3) ? "" : c.getString(3))
-                        + "\nالصف: " + (c.isNull(4) ? "" : c.getString(4)) + " / " + (c.isNull(5) ? "" : c.getString(5))
-                );
-            } while (c.moveToNext());
-        } catch (Exception e) {
-            addCard("المعلمون", "تعذر تحميل بيانات المعلمين.");
-        } finally {
-            if (c != null) c.close();
-        }
+        LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);content.addView(list);
+        Runnable refresh=()->{
+            list.removeAllViews();
+            Cursor cursor=null;
+            try {
+                cursor=getReadableTeachersCursor(search.getText().toString().trim());
+                if(cursor==null||!cursor.moveToFirst()){TextView empty=tv("لا توجد نتائج للبحث.",14,false);empty.setGravity(Gravity.CENTER);list.addView(empty);return;}
+                do {
+                    LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(14),dp(12),dp(14),dp(12));card.setBackground(rounded(WHITE,18));card.setElevation(dp(2));
+                    card.addView(tv("👨‍🏫  "+cursor.getString(1),16,true));
+                    card.addView(tv("📞 "+(cursor.isNull(2)?"—":cursor.getString(2))+"     📚 "+(cursor.isNull(3)?"—":cursor.getString(3)),13,false));
+                    card.addView(tv("الصف: "+(cursor.isNull(4)?"—":cursor.getString(4))+" / "+(cursor.isNull(5)?"—":cursor.getString(5)),13,false));
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(3),dp(5),dp(3),dp(5));list.addView(card,lp);
+                }while(cursor.moveToNext());
+            }catch(Exception e){addCard("المعلمون","تعذر تحميل بيانات المعلمين.");}
+            finally{if(cursor!=null)cursor.close();}
+        };
+        search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){refresh.run();}public void afterTextChanged(Editable e){}});
+        refresh.run();
     }
 
-    android.database.Cursor getReadableTeachersCursor() {
+    android.database.Cursor getReadableTeachersCursor(String filter) {
+        String pattern="%"+filter+"%";
         return db.getReadableDatabase().rawQuery(
-            "SELECT id,name,phone,subject,grade,class FROM teachers ORDER BY name",
-            null
+            "SELECT id,name,phone,subject,grade,class FROM teachers WHERE name LIKE ? OR phone LIKE ? OR subject LIKE ? OR grade LIKE ? OR class LIKE ? ORDER BY name",
+            new String[]{pattern,pattern,pattern,pattern,pattern}
         );
     }
 
