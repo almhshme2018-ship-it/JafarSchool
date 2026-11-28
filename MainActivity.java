@@ -22,7 +22,9 @@ import java.util.*;
 public class MainActivity extends Activity {
 
     LinearLayout root, content;
-    DB db;\n    static final int PICK_EXAM_LOGO=7721;\n    Bitmap examLogo;
+    DB db;
+    static final int PICK_EXAM_LOGO=7721;
+    Bitmap examLogo;
 
     String role = "القائم بأعمال المدير";
     String currentUser = "";
@@ -536,7 +538,7 @@ public class MainActivity extends Activity {
         int absent=db.todayAbsent();
         int recorded=present+absent;
         double rate=recorded>0 ? (present*100.0/recorded) : 0;
-        addCard("📊 ملخص اليوم","عدد الطلاب: "+studentsCount+"\\nالحضور المسجل: "+present+"\\nالغياب المسجل: "+absent+"\\nنسبة الحضور من السجلات المتاحة: "+formatNumber(rate)+"%");
+        addCard("📊 ملخص اليوم","عدد الطلاب: "+studentsCount+"\nالحضور المسجل: "+present+"\nالغياب المسجل: "+absent+"\nنسبة الحضور من السجلات المتاحة: "+formatNumber(rate)+"%");
         if(admin()){
             Button reportsShortcut=btn("📈 فتح التقارير");
             content.addView(reportsShortcut,new LinearLayout.LayoutParams(-1,dp(48)));
@@ -780,7 +782,7 @@ public class MainActivity extends Activity {
             ArrayList<String[]> records=db.studentAttendanceHistory(id,30);
             if(records.isEmpty()){new AlertDialog.Builder(this).setTitle("سجل الحضور").setMessage("لا توجد سجلات حضور").setPositiveButton("إغلاق",null).show();return;}
             StringBuilder text=new StringBuilder();
-            for(String[] record:records)text.append(record[0]).append("  —  ").append(record[1]).append("\\n");
+            for(String[] record:records)text.append(record[0]).append("  —  ").append(record[1]).append("\n");
             new AlertDialog.Builder(this).setTitle("آخر 30 سجل حضور").setMessage(text.toString()).setPositiveButton("إغلاق",null).show();
         });
     }
@@ -965,14 +967,14 @@ public class MainActivity extends Activity {
             }
             if (!missing.isEmpty()) {
                 incomplete++;
-                report.append("• ").append(student[0]).append("\\n");
-                report.append("  المواد غير المدخلة: ").append(String.join("، ", missing)).append("\\n\\n");
+                report.append("• ").append(student[0]).append("\n");
+                report.append("  المواد غير المدخلة: ").append(String.join("، ", missing)).append("\n\n");
             }
         }
         if (incomplete == 0) {
             report.append("اكتمل وجود سجلات الدرجات لجميع الطلاب والمواد في هذا الفصل.");
         } else {
-            report.insert(0, "طلاب يحتاجون مراجعة: " + incomplete + " من " + students.size() + "\\n\\n");
+            report.insert(0, "طلاب يحتاجون مراجعة: " + incomplete + " من " + students.size() + "\n\n");
         }
         TextView view = tv(report.toString(), 14, false);
         view.setGravity(Gravity.RIGHT | Gravity.TOP);
@@ -1138,7 +1140,7 @@ public class MainActivity extends Activity {
             row.setOrientation(LinearLayout.VERTICAL);
             row.setPadding(dp(8), dp(6), dp(8), dp(6));
             row.setBackground(rounded(WHITE, 10));
-            row.addView(tv(studentName + (db.attendanceStatus(studentId, date).isEmpty() ? "\\nلم يسجل" : "\\nالحالة: " + db.attendanceStatus(studentId, date)), 14, true));
+            row.addView(tv(studentName + (db.attendanceStatus(studentId, date).isEmpty() ? "\nلم يسجل" : "\nالحالة: " + db.attendanceStatus(studentId, date)), 14, true));
 
             LinearLayout actions = new LinearLayout(this);
             actions.setOrientation(LinearLayout.HORIZONTAL);
@@ -1467,7 +1469,7 @@ public class MainActivity extends Activity {
             int[] t=totals.get(id);
             String student="";
             for(String[] row:rows) if(row[1].equals(id)){student=row[0];break;}
-            addCard(student,"حاضر: "+t[0]+"\\nغائب: "+t[1]+"\\nمتأخر: "+t[2]+"\\nغائب بعذر: "+t[3]);
+            addCard(student,"حاضر: "+t[0]+"\nغائب: "+t[1]+"\nمتأخر: "+t[2]+"\nغائب بعذر: "+t[3]);
         }
         Button pdf=btn("📄 حفظ تقرير الغياب PDF");
         content.addView(pdf,new LinearLayout.LayoutParams(-1,dp(52)));
@@ -1577,8 +1579,8 @@ public class MainActivity extends Activity {
             int scoreCompare=Double.compare(annualStudentTotal(b[1]),annualStudentTotal(a[1]));
             return scoreCompare!=0 ? scoreCompare : a[0].compareToIgnoreCase(b[0]);
         });
-        StringBuilder text=new StringBuilder("الصف "+grade+" / "+classroom+"\\n");
-        text.append("الترتيب | الطالب | المجموع من 700 | حالة الدرجات\\n\\n");
+        StringBuilder text=new StringBuilder("الصف "+grade+" / "+classroom+"\n");
+        text.append("الترتيب | الطالب | المجموع من 700 | حالة الدرجات\n\n");
         int rank=0; double previous=Double.NaN;
         for(int i=0;i<students.size();i++){
             String[] st=students.get(i); double total=annualStudentTotal(st[1]);
@@ -1587,9 +1589,9 @@ public class MainActivity extends Activity {
             text.append(rank).append(" - ").append(st[0]).append(" : ")
                 .append(formatNumber(total)).append(" / 700 — ")
                 .append(annualScoresComplete(st[1]) ? "مكتملة" : "ناقص سجل في فصل أو مادة")
-                .append("\\n");
+                .append("\n");
         }
-        text.append("\\nتنبيه: الطالب ذو السجلات الناقصة قد يظهر بمجموع منخفض؛ راجع تدقيق الدرجات قبل اعتماد الترتيب.");
+        text.append("\nتنبيه: الطالب ذو السجلات الناقصة قد يظهر بمجموع منخفض؛ راجع تدقيق الدرجات قبل اعتماد الترتيب.");
         TextView view=tv(text.toString(),14,false);view.setGravity(Gravity.RIGHT|Gravity.TOP);
         new AlertDialog.Builder(this).setTitle("🏆 ترتيب الطلاب السنوي")
             .setView(new ScrollView(this) {{addView(view);}})
@@ -1925,8 +1927,8 @@ public class MainActivity extends Activity {
     double semesterStudentTotal(String sid,int sem){double t=0;for(String sub:db.subjects())t+=db.getMahsala(sid,sub,sem)+db.getExam(sid,sub,sem);return t;}
     void drawExamCardHeader(Canvas canvas,Paint p,int left,int right,int top,String grade,String classroom){
         android.content.SharedPreferences pref=getSharedPreferences("exam_header",MODE_PRIVATE);
-        String rightText=pref.getString("right","الجمهورية اليمنية\\nوزارة التربية والتعليم\\nمحافظة: ........");
-        String leftText=pref.getString("left","مكتب التربية والتعليم مديرية: ........\\nمدرسة: جعفر بن أبي طالب الأساسية\\nالصف: "+grade+" / "+classroom);
+        String rightText=pref.getString("right","الجمهورية اليمنية\nوزارة التربية والتعليم\nمحافظة إب");
+        String leftText=pref.getString("left","مكتب التربية والتعليم\nمدرسة جعفر بن أبي طالب الأساسية\nالصف: "+grade+" / "+classroom);
         p.setTextSize(7.5f);p.setFakeBoldText(true);p.setTextAlign(Paint.Align.RIGHT);
         drawMultiline(canvas,rightText,right-8,top+13,p,9);
         p.setTextAlign(Paint.Align.LEFT);drawMultiline(canvas,leftText,left+8,top+13,p,9);
@@ -1941,11 +1943,11 @@ public class MainActivity extends Activity {
         p.setTextSize(7);canvas.drawText("الشعار",widthCenter(left,right),top+43,p);p.setFakeBoldText(false);
     }
     float widthCenter(int l,int r){return (l+r)/2f;}
-    void drawMultiline(Canvas c,String str,float x,float y,Paint p,float lineHeight){String[] lines=str.split("\\n");for(int i=0;i<Math.min(lines.length,3);i++)c.drawText(lines[i],x,y+i*lineHeight,p);}
+    void drawMultiline(Canvas c,String str,float x,float y,Paint p,float lineHeight){String[] lines=str.split("\n");for(int i=0;i<Math.min(lines.length,3);i++)c.drawText(lines[i],x,y+i*lineHeight,p);}
     void editExamHeader(){
         android.content.SharedPreferences pref=getSharedPreferences("exam_header",MODE_PRIVATE);
-        EditText right=edit("الجهة اليمنى: الجمهورية و الوزارة و المحافظة");right.setText(pref.getString("right","الجمهورية اليمنية\\nوزارة التربية والتعليم\\nمحافظة: ........"));
-        EditText left=edit("الجهة اليسرى: المكتب والمديرية والمدرسة والصف");left.setText(pref.getString("left","مكتب التربية والتعليم مديرية: ........\\nمدرسة: جعفر بن أبي طالب الأساسية\\nالصف:"));
+        EditText right=edit("الجهة اليمنى: الجمهورية و الوزارة و المحافظة");right.setText(pref.getString("right","الجمهورية اليمنية\nوزارة التربية والتعليم\nمحافظة: ........"));
+        EditText left=edit("الجهة اليسرى: المكتب والمديرية والمدرسة والصف");left.setText(pref.getString("left","مكتب التربية والتعليم مديرية: ........\nمدرسة: جعفر بن أبي طالب الأساسية\nالصف:"));
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.addView(right);box.addView(left);
         Button logoBtn=btn("🖼️ اختيار شعار من الهاتف");box.addView(logoBtn);logoBtn.setOnClickListener(v->{Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.setType("image/*");pick.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(pick,PICK_EXAM_LOGO);});
         Button removeLogo=btn("إزالة الشعار");box.addView(removeLogo);removeLogo.setOnClickListener(v->{getSharedPreferences("exam_header",MODE_PRIVATE).edit().remove("logo").apply();examLogo=null;Toast.makeText(this,"تم إزالة الشعار",Toast.LENGTH_SHORT).show();});
