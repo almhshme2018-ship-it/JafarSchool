@@ -1532,6 +1532,7 @@ public class MainActivity extends Activity {
     void reports() {
         page("📈 التقارير");
         if(admin()){ Button subjectsManage=btn("📚 إدارة المواد (إضافة/تعديل/حذف)"); content.addView(subjectsManage,new LinearLayout.LayoutParams(-1,dp(50))); subjectsManage.setOnClickListener(v->manageSubjects()); Button schoolHeader=btn("⚙️ إعداد ترويسة كشف النتائج");content.addView(schoolHeader,new LinearLayout.LayoutParams(-1,dp(50)));schoolHeader.setOnClickListener(v->editExamHeader()); }
+        if(admin()){Button colors=btn("🎨 تخصيص ألوان كشوف النتائج");content.addView(colors,new LinearLayout.LayoutParams(-1,dp(50)));colors.setOnClickListener(v->editResultColors());}
         addCard(
             "إحصاءات المدرسة",
             "عدد الطلاب: " + safeCount("students") + "\nعدد المعلمين: " + safeCount("teachers")
@@ -1986,6 +1987,10 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("ترويسة بطاقات النتائج").setView(box).setPositiveButton("حفظ",(d,w)->pref.edit().putString("right",right.getText().toString()).putString("left",left.getText().toString()).apply()).setNegativeButton("إلغاء",null).show();
     }
 
+
+    void editResultColors(){final String[] keys={"background","border","band","accent","table"};final String[] labels={"خلفية البطاقة","إطار البطاقة","شريط عنوان النتيجة","لون النص المميز","رأس جدول المواد"};final int[] palette={Color.rgb(20,94,74),Color.rgb(17,96,177),Color.rgb(103,58,183),Color.rgb(230,126,34),Color.rgb(183,28,28),Color.rgb(96,125,139),Color.BLACK,Color.WHITE};final String[] choices={"أخضر","أزرق","بنفسجي","برتقالي","أحمر","رمادي","أسود","أبيض"};android.content.SharedPreferences pref=getSharedPreferences("result_colors",MODE_PRIVATE);new AlertDialog.Builder(this).setTitle("تخصيص ألوان كشوف النتائج").setItems(labels,(dialog,index)->new AlertDialog.Builder(this).setTitle("اختر اللون: "+labels[index]).setItems(choices,(d,which)->{pref.edit().putInt(keys[index],palette[which]).apply();Toast.makeText(this,"تم حفظ اللون",Toast.LENGTH_SHORT).show();editResultColors();}).setNegativeButton("إلغاء",null).show()).setPositiveButton("استعادة الألوان الافتراضية",(d,w)->{pref.edit().clear().apply();Toast.makeText(this,"تمت استعادة الألوان الافتراضية",Toast.LENGTH_SHORT).show();}).setNegativeButton("إغلاق",null).show();}
+    int resultColor(String key,int fallback){return getSharedPreferences("result_colors",MODE_PRIVATE).getInt(key,fallback);}
+
     Bitmap getExamLogo(){if(examLogo!=null)return examLogo;String u=getSharedPreferences("exam_header",MODE_PRIVATE).getString("logo","");if(u.isEmpty())return null;try(InputStream in=getContentResolver().openInputStream(Uri.parse(u))){examLogo=BitmapFactory.decodeStream(in);return examLogo;}catch(Exception e){return null;}}
     
     void manageSubjects(){
@@ -2056,14 +2061,14 @@ public class MainActivity extends Activity {
                     int top = margin + k * (cardHeight + gap);
                     int bottom = top + cardHeight;
 
-                    Paint cardBg=new Paint(Paint.ANTI_ALIAS_FLAG);cardBg.setColor(Color.rgb(248,250,255));canvas.drawRect(left,top,right,bottom,cardBg);
-                    Paint cardBorder=new Paint(Paint.ANTI_ALIAS_FLAG);cardBorder.setColor(Color.rgb(20,94,74));cardBorder.setStyle(Paint.Style.STROKE);cardBorder.setStrokeWidth(1.6f);
+                    Paint cardBg=new Paint(Paint.ANTI_ALIAS_FLAG);cardBg.setColor(resultColor("background",Color.rgb(248,250,255)));canvas.drawRect(left,top,right,bottom,cardBg);
+                    Paint cardBorder=new Paint(Paint.ANTI_ALIAS_FLAG);cardBorder.setColor(resultColor("border",Color.rgb(20,94,74)));cardBorder.setStyle(Paint.Style.STROKE);cardBorder.setStrokeWidth(1.6f);
                     canvas.drawRect(left,top,right,bottom,cardBorder);canvas.drawRect(left+3,top+3,right-3,bottom-3,cardBorder);
                     text.setTextSize(9);text.setFakeBoldText(true);
                     drawExamCardHeader(canvas, text, left, right, top, grade, classroom);
 
-                    Paint titleBand=new Paint(Paint.ANTI_ALIAS_FLAG);titleBand.setColor(Color.rgb(224,239,232));canvas.drawRect(left+4,top+50,right-4,top+59,titleBand);
-                    text.setColor(Color.rgb(20,94,74));text.setTextSize(11);
+                    Paint titleBand=new Paint(Paint.ANTI_ALIAS_FLAG);titleBand.setColor(resultColor("band",Color.rgb(224,239,232)));canvas.drawRect(left+4,top+50,right-4,top+59,titleBand);
+                    text.setColor(resultColor("accent",Color.rgb(20,94,74)));text.setTextSize(11);
                     canvas.drawText("نتيجة نهاية " + (semester == 1 ? "الفصل الدراسي الأول" : "الفصل الدراسي الثاني"),width / 2f, top + 57, text);
                     text.setColor(Color.BLACK);
 
@@ -2077,7 +2082,7 @@ public class MainActivity extends Activity {
                     int labelW = 48, usableW = right-left-10-labelW;
                     int cellW = subjects.isEmpty()?1:usableW/subjects.size();
                     int rowH = 18;
-                    Paint tableHead=new Paint(Paint.ANTI_ALIAS_FLAG);tableHead.setColor(Color.rgb(20,94,74));canvas.drawRect(left+5,tableTop,right-5,tableTop+rowH,tableHead);
+                    Paint tableHead=new Paint(Paint.ANTI_ALIAS_FLAG);tableHead.setColor(resultColor("table",Color.rgb(20,94,74)));canvas.drawRect(left+5,tableTop,right-5,tableTop+rowH,tableHead);
                     text.setColor(Color.WHITE);text.setTextSize(7);text.setFakeBoldText(true);
                     canvas.drawLine(left+5,tableTop,right-5,tableTop,border);
                     canvas.drawText("المادة",left+5+labelW/2f,tableTop+12,text);
@@ -2097,7 +2102,7 @@ public class MainActivity extends Activity {
                         canvas.drawLine(left+5,yy+rowH,right-5,yy+rowH,border);
                     }
                     int y=tableTop+rowH*4, summaryY=y+12;
-                    text.setTextSize(9);text.setFakeBoldText(true);text.setColor(Color.rgb(20,94,74));
+                    text.setTextSize(9);text.setFakeBoldText(true);text.setColor(resultColor("accent",Color.rgb(20,94,74)));
                     int subjectCount=subjects.size();
                     canvas.drawText("المجموع: "+formatNumber(total)+" / "+(subjectCount*50),width/2f,summaryY,text);
                     double percentage=subjectCount==0?0:total/(subjectCount*50.0)*100.0;
