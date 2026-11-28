@@ -1584,13 +1584,39 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("اختر الصف").setItems(cs,(d,w)->{String g=classes.get(w)[0],cl=classes.get(w)[1];ArrayList<String> ss=new ArrayList<>(Arrays.asList(db.subjects()));new AlertDialog.Builder(this).setTitle("اختر المادة").setItems(ss.toArray(new String[0]),(d2,j)->annualSubjectPdf(g,cl,ss.get(j))).setNegativeButton("إلغاء",null).show();}).setNegativeButton("إلغاء",null).show();
     }
     void annualSubjectPdf(String grade,String classroom,String subject){
-        ArrayList<String[]> students=studentsForClass(grade,classroom);if(students.isEmpty()){Toast.makeText(this,"لا يوجد طلاب",Toast.LENGTH_SHORT).show();return;}Collections.sort(students,(a,b)->a[0].compareToIgnoreCase(b[0]));
-        PdfDocument doc=new PdfDocument();int width=842,height=595;Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(Color.BLACK);p.setTextAlign(Paint.Align.CENTER);Paint ln=new Paint(Paint.ANTI_ALIAS_FLAG);ln.setColor(Color.BLACK);ln.setStyle(Paint.Style.STROKE);
-        PdfDocument.Page pg=doc.startPage(new PdfDocument.PageInfo.Builder(width,height,1).create());Canvas c=pg.getCanvas();c.drawColor(Color.WHITE);c.drawRect(18,18,width-18,height-18,ln);
-        p.setFakeBoldText(true);p.setTextSize(12);p.setTextAlign(Paint.Align.RIGHT);c.drawText("الجمهورية اليمنية",width-35,38,p);c.drawText("وزارة التربية والتعليم",width-35,55,p);p.setTextAlign(Paint.Align.LEFT);c.drawText("مكتب التربية والتعليم",35,38,p);c.drawText("مديرية: ....................",35,55,p);c.drawText("المدرسة: ....................",35,72,p);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(16);c.drawText("🦅",width/2f,48,p);p.setTextSize(11);c.drawText("كشف درجات مادة "+subject,width/2f,92,p);p.setTextSize(10);c.drawText("الصف: "+grade+"   الشعبة: "+classroom+"   العام الدراسي: ................",width/2f,110,p);
-        String[] hs={"م","اسم الطالب","محصلة أولى","الاختبار","مجموع الفصل الأول","محصلة ثانية","الاختبار النهائي","مجموع الفصل الثاني","المجموع السنوي"};int[] ws={30,190,75,65,85,75,75,85,90};int top=130,rh=22,x=width-25;p.setTextSize(8);for(int j=0;j<hs.length;j++){x-=ws[j];c.drawRect(x,top,x+ws[j],top+rh,ln);drawCenteredText(c,hs[j],x,top,ws[j],rh,p,8);}int y=top+rh;
-        for(int i=0;i<students.size();i++){String[] st=students.get(i);String id=st[1];double m1=db.getMahsala(id,subject,1),e1=db.getExam(id,subject,1),m2=db.getMahsala(id,subject,2),e2=db.getExam(id,subject,2);double t1=m1+e1,t2=m2+e2;String[] vals={String.valueOf(i+1),st[0],formatNumber(m1),formatNumber(e1),formatNumber(t1),formatNumber(m2),formatNumber(e2),formatNumber(t2),formatNumber(t1+t2)};x=width-25;for(int j=0;j<vals.length;j++){x-=ws[j];c.drawRect(x,y,x+ws[j],y+rh,ln);if(j==1){p.setTextAlign(Paint.Align.RIGHT);c.drawText(vals[j],x+ws[j]-5,y+15,p);p.setTextAlign(Paint.Align.CENTER);}else drawCenteredText(c,vals[j],x,y,ws[j],rh,p,8);}y+=rh;if(y>height-45)break;}
-        p.setTextSize(10);p.setFakeBoldText(true);c.drawText("توقيع المعلم: ....................                    مدير المدرسة: ....................",width/2f,height-30,p);doc.finishPage(pg);savePdf(doc,"annual_subject_"+grade+"_"+classroom+".pdf");
+        ArrayList<String[]> students=studentsForClass(grade,classroom);
+        if(students.isEmpty()){Toast.makeText(this,"لا يوجد طلاب",Toast.LENGTH_SHORT).show();return;}
+        Collections.sort(students,(a,b)->a[0].compareToIgnoreCase(b[0]));
+        PdfDocument doc=new PdfDocument();int width=842,height=595,margin=18,top=130,rh=22;
+        Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(Color.BLACK);p.setTextAlign(Paint.Align.CENTER);
+        Paint ln=new Paint(Paint.ANTI_ALIAS_FLAG);ln.setColor(Color.BLACK);ln.setStyle(Paint.Style.STROKE);
+        String[] hs={"م","اسم الطالب","محصلة أولى","الاختبار","مجموع الفصل الأول","محصلة ثانية","الاختبار النهائي","مجموع الفصل الثاني","المجموع السنوي"};
+        int[] ws={30,190,75,65,85,75,75,85,90}; int pageNo=0,index=0;
+        android.content.SharedPreferences pref=getSharedPreferences("exam_header",MODE_PRIVATE);
+        String rightText=pref.getString("right","الجمهورية اليمنية\\nوزارة التربية والتعليم\\nمحافظة إب");
+        String leftText=pref.getString("left","مكتب التربية والتعليم\\nمديرية: ........\\nمدرسة: جعفر بن أبي طالب");
+        Bitmap logo=getExamLogo();
+        while(index<students.size()){
+            pageNo++;PdfDocument.Page pg=doc.startPage(new PdfDocument.PageInfo.Builder(width,height,pageNo).create());
+            Canvas c=pg.getCanvas();c.drawColor(Color.WHITE);c.drawRect(margin,margin,width-margin,height-margin,ln);
+            p.setFakeBoldText(true);p.setTextSize(11);p.setTextAlign(Paint.Align.RIGHT);drawMultiline(c,rightText,width-40,38,p,14);
+            p.setTextAlign(Paint.Align.LEFT);drawMultiline(c,leftText,40,38,p,14);
+            if(logo!=null){Rect dst=new Rect(width/2-32,24,width/2+32,88);c.drawBitmap(logo,null,dst,p);}
+            else {Paint emblem=new Paint(Paint.ANTI_ALIAS_FLAG);emblem.setColor(Color.rgb(20,94,74));c.drawCircle(width/2f,55,27,emblem);emblem.setColor(Color.WHITE);c.drawCircle(width/2f,55,22,emblem);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(9);c.drawText("شعار",width/2f,58,p);}
+            p.setColor(Color.BLACK);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(14);c.drawText("كشف درجات المادة: "+subject,width/2f,102,p);p.setTextSize(10);c.drawText("الصف: "+grade+"    الشعبة: "+classroom+"    العام الدراسي: ................",width/2f,118,p);
+            int x=width-25;p.setTextSize(8);p.setFakeBoldText(true);for(int j=0;j<hs.length;j++){x-=ws[j];c.drawRect(x,top,x+ws[j],top+rh,ln);drawCenteredText(c,hs[j],x,top,ws[j],rh,p,8);}p.setFakeBoldText(false);
+            int y=top+rh;
+            while(index<students.size() && y+rh<height-48){
+                String[] st=students.get(index);String id=st[1];double m1=db.getMahsala(id,subject,1),e1=db.getExam(id,subject,1),m2=db.getMahsala(id,subject,2),e2=db.getExam(id,subject,2);double t1=m1+e1,t2=m2+e2;
+                String[] vals={String.valueOf(index+1),st[0],formatNumber(m1),formatNumber(e1),formatNumber(t1),formatNumber(m2),formatNumber(e2),formatNumber(t2),formatNumber(t1+t2)};
+                x=width-25;for(int j=0;j<vals.length;j++){x-=ws[j];c.drawRect(x,y,x+ws[j],y+rh,ln);if(j==1){p.setTextAlign(Paint.Align.RIGHT);c.drawText(vals[j],x+ws[j]-5,y+15,p);p.setTextAlign(Paint.Align.CENTER);}else drawCenteredText(c,vals[j],x,y,ws[j],rh,p,8);}
+                y+=rh;index++;
+            }
+            p.setTextSize(9);p.setFakeBoldText(true);c.drawText("توقيع المعلم: ....................     مدير المدرسة: ....................",width/2f,height-29,p);
+            p.setTextSize(8);p.setFakeBoldText(false);c.drawText("صفحة "+pageNo,width/2f,height-20,p);
+            doc.finishPage(pg);
+        }
+        savePdf(doc,"annual_subject_"+grade+"_"+classroom+".pdf");
     }
 
     void chooseRankingClass() {
