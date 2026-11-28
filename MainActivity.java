@@ -746,6 +746,18 @@ public class MainActivity extends Activity {
             Button edit = btn("✏️ تعديل بيانات الطالب");
             content.addView(edit, new LinearLayout.LayoutParams(-1, dp(52)));
             edit.setOnClickListener(v -> studentDialog(id));
+            Button delete = btn("🗑️ حذف الطالب");
+            content.addView(delete, new LinearLayout.LayoutParams(-1, dp(52)));
+            delete.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("حذف الطالب")
+                .setMessage("هل تريد حذف هذا الطالب؟ سيتم حذف درجاته وسجل حضوره أيضًا. لا يمكن التراجع عن العملية.")
+                .setPositiveButton("حذف", (dialog, which) -> {
+                    if (db.deleteStudent(id)) {
+                        Toast.makeText(this, "تم حذف الطالب", Toast.LENGTH_SHORT).show();
+                        navigateTo(() -> students());
+                    } else Toast.makeText(this, "تعذر حذف الطالب", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("إلغاء", null).show());
         }
 
         addCard("ملخص الحضور", db.studentAttendanceSummary(id));
