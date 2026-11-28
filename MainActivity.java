@@ -426,100 +426,78 @@ public class MainActivity extends Activity {
 
     void showHome() {
         base();
-
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(8), dp(6), dp(8), dp(6));
-        header.setBackgroundColor(WHITE);
-
-        header.addView(tv(role + "\n" + currentUser, 13, true), new LinearLayout.LayoutParams(0, -2, 1));
-
-        Button changePass = smallBtn("🔑 كلمة المرور", GREEN);
-        header.addView(changePass, new LinearLayout.LayoutParams(dp(110), dp(44)));
-        changePass.setOnClickListener(v -> changePasswordDialog());
-
-        Button logout = btn("خروج");
-        header.addView(logout, new LinearLayout.LayoutParams(dp(82), dp(44)));
-        logout.setOnClickListener(v -> showLogin());
-
-        root.addView(header, new LinearLayout.LayoutParams(-1, -2));
-
+        navHistory.clear();
         ScrollView scroll = new ScrollView(this);
-        scroll.setFillViewport(true);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(14),dp(12),dp(14),dp(24));
+        scroll.addView(body);
+        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
 
-        content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(8), dp(8), dp(8), dp(20));
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(18),dp(18),dp(18),dp(18));
+        GradientDrawable heroBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{Color.rgb(15,83,76),Color.rgb(22,128,106)});
+        heroBg.setCornerRadius(dp(24)); hero.setBackground(heroBg);
+        TextView school = tv("مدرسة جعفر بن أبي طالب الأساسية",20,true);
+        school.setTextColor(Color.WHITE); school.setGravity(Gravity.RIGHT);
+        hero.addView(school);
+        TextView welcome = tv("مرحباً، "+currentUser+"\n"+role,14,false);
+        welcome.setTextColor(Color.rgb(224,244,238));
+        hero.addView(welcome);
+        LinearLayout heroActions=new LinearLayout(this);heroActions.setGravity(Gravity.CENTER_VERTICAL);
+        Button pass=smallBtn("🔐 كلمة المرور",Color.rgb(240,255,250));
+        pass.setTextColor(Color.rgb(15,83,76));heroActions.addView(pass);
+        pass.setOnClickListener(v->changePasswordDialog());
+        Button logout=smallBtn("تسجيل الخروج",Color.rgb(255,235,235));logout.setTextColor(RED);
+        heroActions.addView(logout);logout.setOnClickListener(v->showLogin());
+        hero.addView(heroActions);
+        body.addView(hero);
 
-        scroll.addView(content);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        LinearLayout stats = new LinearLayout(this);
-        stats.setOrientation(LinearLayout.HORIZONTAL);
-
-        String[] values = {
-            "الطلاب\n" + safeCount("students"),
-            "المعلمون\n" + safeCount("teachers"),
-            "حاضر اليوم\n" + db.todayPresent(),
-            "غائب اليوم\n" + db.todayAbsent()
-        };
-
-        for (String value : values) {
-            TextView item = tv(value, 12, true);
-            item.setGravity(Gravity.CENTER);
-            item.setBackground(rounded(WHITE, 10));
-
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(70), 1);
-            p.setMargins(dp(2), dp(3), dp(2), dp(6));
-            stats.addView(item, p);
+        TextView section=tv("ملخص المدرسة اليوم",18,true);section.setPadding(dp(4),dp(18),dp(4),dp(8));body.addView(section);
+        LinearLayout stats=new LinearLayout(this);stats.setOrientation(LinearLayout.HORIZONTAL);
+        String[][] values={{"الطلاب",String.valueOf(safeCount("students"))},{"المعلمون",String.valueOf(safeCount("teachers"))},{"حاضر",String.valueOf(db.todayPresent())},{"غائب",String.valueOf(db.todayAbsent())}};
+        int[] colors={Color.rgb(31,111,180),GREEN,Color.rgb(35,145,95),RED};
+        for(int i=0;i<values.length;i++){
+            LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER);card.setPadding(dp(6),dp(12),dp(6),dp(12));card.setBackground(rounded(WHITE,18));
+            TextView num=tv(values[i][1],22,true);num.setGravity(Gravity.CENTER);num.setTextColor(colors[i]);card.addView(num);
+            TextView label=tv(values[i][0],12,true);label.setGravity(Gravity.CENTER);card.addView(label);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(3),dp(3),dp(3),dp(3));stats.addView(card,lp);
         }
-
-        content.addView(stats);
-
+        body.addView(stats);
         dashboardIndicators();
 
-
-        ArrayList<String[]> items = new ArrayList<>();
-        items.add(new String[]{"👨‍🎓 الطلاب", "students"});
-        items.add(new String[]{"📊 الدرجات", "grades"});
-        items.add(new String[]{"✅ الحضور", "attendance"});
-        items.add(new String[]{"📅 الجدول", "timetable"});
-        items.add(new String[]{"👨‍🏫 المعلمون", "teachers"});
-        items.add(new String[]{"🏫 الصفوف", "classes"});
-        items.add(new String[]{"📈 التقارير", "reports"});
-        items.add(new String[]{"🔔 الإعلانات", "announcements"});
-
-        if (admin()) {
-            items.add(new String[]{"🔐 المستخدمون", "users"});
-            items.add(new String[]{"📁 النسخ الاحتياطي", "files"});
-        }
-
-        for (int i = 0; i < items.size(); i += 2) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            content.addView(row, new LinearLayout.LayoutParams(-1, dp(72)));
-
-            for (int j = i; j < Math.min(i + 2, items.size()); j++) {
-                String[] item = items.get(j);
-                Button b = btn(item[0]);
-
-                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(62), 1);
-                p.setMargins(dp(3), dp(3), dp(3), dp(3));
-                row.addView(b, p);
-
-                b.setOnClickListener(v -> open(item[1]));
+        TextView modules=tv("إدارة المدرسة",18,true);modules.setPadding(dp(4),dp(18),dp(4),dp(8));body.addView(modules);
+        ArrayList<String[]> items=new ArrayList<>();
+        items.add(new String[]{"👨‍🎓","الطلاب","students"});items.add(new String[]{"📊","الدرجات","grades"});
+        items.add(new String[]{"✅","الحضور","attendance"});items.add(new String[]{"📅","الجدول","timetable"});
+        items.add(new String[]{"👨‍🏫","المعلمون","teachers"});items.add(new String[]{"🏫","الصفوف","classes"});
+        items.add(new String[]{"📈","التقارير","reports"});items.add(new String[]{"📢","الإعلانات","announcements"});
+        if(admin()){items.add(new String[]{"🔐","المستخدمون","users"});items.add(new String[]{"💾","النسخ الاحتياطي","files"});}
+        for(int i=0;i<items.size();i+=2){
+            LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
+            body.addView(row,new LinearLayout.LayoutParams(-1,dp(112)));
+            for(int j=i;j<Math.min(i+2,items.size());j++){
+                String[] it=items.get(j);
+                LinearLayout tile=new LinearLayout(this);tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(Gravity.CENTER);tile.setPadding(dp(8),dp(8),dp(8),dp(8));
+                tile.setBackground(rounded(WHITE,20));
+                TextView icon=tv(it[0],25,true);icon.setGravity(Gravity.CENTER);tile.addView(icon);
+                TextView label=tv(it[1],14,true);label.setGravity(Gravity.CENTER);tile.addView(label);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);lp.setMargins(dp(4),dp(4),dp(4),dp(4));row.addView(tile,lp);
+                tile.setOnClickListener(v->open(it[2]));
             }
         }
+        TextView recent=tv("آخر التحديثات",18,true);recent.setPadding(dp(4),dp(12),dp(4),dp(6));body.addView(recent);
+        String latest;try{latest=db.latestAnnouncements();}catch(Exception e){latest="لا توجد إعلانات حالياً";}
+        addHomeCard(body,"📣 الإعلانات",latest);
+        TextView footer=tv("جعفر المدرسي • إدارة مدرسية مبسطة",12,false);footer.setGravity(Gravity.CENTER);footer.setTextColor(Color.GRAY);body.addView(footer);
+    }
 
-        String announcements;
-        try {
-            announcements = db.latestAnnouncements();
-        } catch (Exception e) {
-            announcements = "لا توجد إعلانات";
-        }
-
-        addCard("📢 آخر الإعلانات", announcements);
+    void addHomeCard(LinearLayout parent,String title,String text){
+        LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(14),dp(12),dp(14),dp(12));card.setBackground(rounded(WHITE,18));
+        card.addView(tv(title,16,true));card.addView(tv(text,14,false));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(3),dp(4),dp(3),dp(4));parent.addView(card,lp);
     }
 
     void dashboardIndicators() {
