@@ -1617,6 +1617,27 @@ public class MainActivity extends Activity {
             p.setTextSize(8);p.setFakeBoldText(false);c.drawText("صفحة "+pageNo,width/2f,height-20,p);
             doc.finishPage(pg);
         }
+        // Final class statistics page
+        int passed=0,failed=0;double classTotal=0;
+        for(String[] st:students){
+            double total=db.getMahsala(st[1],subject,1)+db.getExam(st[1],subject,1)+db.getMahsala(st[1],subject,2)+db.getExam(st[1],subject,2);
+            classTotal+=total;if(total>=50.0)passed++;else failed++;
+        }
+        pageNo++;
+        PdfDocument.Page summaryPage=doc.startPage(new PdfDocument.PageInfo.Builder(width,height,pageNo).create());
+        Canvas sc=summaryPage.getCanvas();sc.drawColor(Color.WHITE);sc.drawRect(margin,margin,width-margin,height-margin,ln);
+        p.setFakeBoldText(true);p.setTextAlign(Paint.Align.CENTER);p.setTextSize(14);
+        sc.drawText("الإحصائية الختامية لكشف المادة: "+subject,width/2f,65,p);
+        p.setTextSize(11);sc.drawText("الصف: "+grade+"    الشعبة: "+classroom,width/2f,90,p);
+        p.setTextSize(12);sc.drawText("عدد الطلاب: "+students.size(),width/2f,145,p);
+        sc.drawText("عدد الناجحين: "+passed,width/2f,180,p);
+        sc.drawText("عدد الراسبين: "+failed,width/2f,215,p);
+        double passRate=students.isEmpty()?0:(passed*100.0/students.size());
+        sc.drawText("نسبة النجاح: "+formatNumber(passRate)+"%",width/2f,250,p);
+        sc.drawText("نسبة الرسوب: "+formatNumber(100.0-passRate)+"%",width/2f,285,p);
+        sc.drawText("متوسط درجات الصف: "+formatNumber(students.isEmpty()?0:classTotal/students.size())+" / 100",width/2f,320,p);
+        p.setFakeBoldText(false);p.setTextSize(9);sc.drawText("صفحة "+pageNo,width/2f,height-25,p);
+        doc.finishPage(summaryPage);
         savePdf(doc,"annual_subject_"+grade+"_"+classroom+".pdf");
     }
 
