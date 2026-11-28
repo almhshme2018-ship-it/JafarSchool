@@ -1095,19 +1095,18 @@ public class MainActivity extends Activity {
 
     void attendance() {
         page("✅ الحضور والغياب");
-        addCard("تسجيل الحضور", "اختر الصف والشعبة، ثم حدد حالة كل طالب.");
-
-        ArrayList<String[]> classes = allowedClasses();
-        if (classes.isEmpty()) {
-            addCard("لا توجد صفوف", "أضف الطلاب أولاً.");
-            return;
-        }
-
-        for (String[] c : classes) {
-            if (c.length < 2) continue;
-            Button b = btn("الصف " + c[0] + " - الشعبة " + c[1]);
-            content.addView(b, new LinearLayout.LayoutParams(-1, dp(52)));
-            b.setOnClickListener(v -> navigateTo(() -> attendanceClass(c[0], c[1])));
+        addCard("تسجيل الحضور", "اختر الصف والشعبة لبدء تسجيل حضور الطلاب لهذا اليوم.");
+        ArrayList<String[]> classes=allowedClasses();
+        if(classes.isEmpty()){addCard("لا توجد صفوف","أضف الطلاب أولاً.");return;}
+        for(String[] cl:classes){
+            if(cl==null||cl.length<2)continue;
+            ArrayList<String[]> roster=studentsForClass(cl[0],cl[1]);
+            LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(16),dp(14),dp(16),dp(14));card.setBackground(rounded(WHITE,20));card.setElevation(dp(2));
+            card.addView(tv("🏫 الصف "+cl[0]+" • الشعبة "+cl[1],17,true));
+            card.addView(tv("عدد الطلاب: "+(roster==null?0:roster.size()),14,false));
+            TextView action=tv("فتح سجل الحضور  ›",14,true);action.setTextColor(Color.rgb(18,125,105));card.addView(action);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(3),dp(6),dp(3),dp(6));content.addView(card,lp);
+            card.setClickable(true);card.setOnClickListener(v->navigateTo(()->attendanceClass(cl[0],cl[1])));
         }
     }
 
