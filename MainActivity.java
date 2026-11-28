@@ -72,19 +72,20 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (navHistory.size() > 1) {
             navHistory.pop();
+            Runnable previous = navHistory.peek();
             try {
-                navHistory.peek().run();
+                previous.run();
             } catch (Exception e) {
-                Toast.makeText(this, "تعذر الرجوع: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                navHistory.clear();
+                Toast.makeText(this, "حدث خلل أثناء الرجوع، تم فتح الصفحة الرئيسية", Toast.LENGTH_LONG).show();
+                showHome();
             }
             return;
         }
-
-        if (navHistory.size() == 1) {
+        if (!navHistory.isEmpty()) {
             Toast.makeText(this, "أنت في الصفحة الرئيسية", Toast.LENGTH_SHORT).show();
             return;
         }
-
         super.onBackPressed();
     }
 
@@ -156,7 +157,9 @@ public class MainActivity extends Activity {
         try {
             action.run();
         } catch (Exception e) {
-            Toast.makeText(this, "حدث خطأ: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            if (!navHistory.isEmpty()) navHistory.pop();
+            Toast.makeText(this, "تعذر فتح الصفحة: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            if (navHistory.isEmpty()) showHome();
         }
     }
 
