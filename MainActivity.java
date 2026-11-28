@@ -480,16 +480,20 @@ public class MainActivity extends Activity {
         body.addView(hero);
 
         TextView section=tv("ملخص المدرسة اليوم",18,true);section.setPadding(dp(4),dp(18),dp(4),dp(8));body.addView(section);
-        LinearLayout stats=new LinearLayout(this);stats.setOrientation(LinearLayout.HORIZONTAL);
         String[][] values={{"الطلاب",String.valueOf(safeCount("students"))},{"المعلمون",String.valueOf(safeCount("teachers"))},{"حاضر",String.valueOf(db.todayPresent())},{"غائب",String.valueOf(db.todayAbsent())}};
         int[] colors={Color.rgb(31,111,180),GREEN,Color.rgb(35,145,95),RED};
-        for(int i=0;i<values.length;i++){
-            LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER);card.setPadding(dp(6),dp(12),dp(6),dp(12));card.setBackground(rounded(WHITE,18));
-            TextView num=tv(values[i][1],22,true);num.setGravity(Gravity.CENTER);num.setTextColor(colors[i]);card.addView(num);
-            TextView label=tv(values[i][0],12,true);label.setGravity(Gravity.CENTER);card.addView(label);
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(3),dp(3),dp(3),dp(3));stats.addView(card,lp);
+        String[] icons={"👨‍🎓","👨‍🏫","✓","!"};
+        for(int rowIndex=0;rowIndex<2;rowIndex++){
+            LinearLayout stats=new LinearLayout(this);stats.setOrientation(LinearLayout.HORIZONTAL);
+            for(int i=rowIndex*2;i<rowIndex*2+2;i++){
+                LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER);card.setPadding(dp(12),dp(14),dp(12),dp(14));card.setBackground(rounded(WHITE,20));card.setElevation(dp(2));
+                TextView icon=tv(icons[i],22,true);icon.setGravity(Gravity.CENTER);card.addView(icon);
+                TextView num=tv(values[i][1],25,true);num.setGravity(Gravity.CENTER);num.setTextColor(colors[i]);card.addView(num);
+                TextView label=tv(values[i][0],14,true);label.setGravity(Gravity.CENTER);card.addView(label);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.setMargins(dp(4),dp(4),dp(4),dp(4));stats.addView(card,lp);
+            }
+            body.addView(stats);
         }
-        body.addView(stats);
         dashboardIndicators();
 
         TextView modules=tv("إدارة المدرسة",18,true);modules.setPadding(dp(4),dp(18),dp(4),dp(8));body.addView(modules);
