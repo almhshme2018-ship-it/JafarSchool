@@ -1928,7 +1928,7 @@ public class MainActivity extends Activity {
     void drawExamCardHeader(Canvas canvas,Paint p,int left,int right,int top,String grade,String classroom){
         android.content.SharedPreferences pref=getSharedPreferences("exam_header",MODE_PRIVATE);
         String rightText=pref.getString("right","الجمهورية اليمنية\nوزارة التربية والتعليم\nمحافظة إب");
-        String leftText=pref.getString("left","مكتب التربية والتعليم\nمدرسة جعفر بن أبي طالب الأساسية\nالصف: "+grade+" / "+classroom);
+        String leftText=pref.getString("left","مكتب التربية والتعليم\nمديرية مذيخرة\nمدرسة جعفر بن أبي طالب الأساسية\nالصف: "+grade+" / "+classroom);
         p.setTextSize(7.5f);p.setFakeBoldText(true);p.setTextAlign(Paint.Align.RIGHT);
         drawMultiline(canvas,rightText,right-8,top+13,p,9);
         p.setTextAlign(Paint.Align.LEFT);drawMultiline(canvas,leftText,left+8,top+13,p,9);
@@ -1943,7 +1943,7 @@ public class MainActivity extends Activity {
         p.setTextSize(7);canvas.drawText("الشعار",widthCenter(left,right),top+43,p);p.setFakeBoldText(false);
     }
     float widthCenter(int l,int r){return (l+r)/2f;}
-    void drawMultiline(Canvas c,String str,float x,float y,Paint p,float lineHeight){String[] lines=str.split("\n");for(int i=0;i<Math.min(lines.length,3);i++)c.drawText(lines[i],x,y+i*lineHeight,p);}
+    void drawMultiline(Canvas c,String str,float x,float y,Paint p,float lineHeight){String[] lines=str.split("\n");for(int i=0;i<Math.min(lines.length,4);i++)c.drawText(lines[i],x,y+i*lineHeight,p);}
     void editExamHeader(){
         android.content.SharedPreferences pref=getSharedPreferences("exam_header",MODE_PRIVATE);
         EditText right=edit("الجهة اليمنى: الجمهورية و الوزارة و المحافظة");right.setText(pref.getString("right","الجمهورية اليمنية\nوزارة التربية والتعليم\nمحافظة: ........"));
