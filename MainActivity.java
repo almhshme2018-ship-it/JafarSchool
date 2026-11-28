@@ -432,6 +432,7 @@ public class MainActivity extends Activity {
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(dp(14),dp(12),dp(14),dp(24));
         scroll.addView(body);
+        content = body;
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
 
         LinearLayout hero = new LinearLayout(this);
