@@ -83,7 +83,12 @@ public class MainActivity extends Activity {
             return;
         }
         if (!navHistory.isEmpty()) {
-            Toast.makeText(this, "أنت في الصفحة الرئيسية", Toast.LENGTH_SHORT).show();
+            new AlertDialog.Builder(this)
+                .setTitle("الخروج من التطبيق")
+                .setMessage("هل تريد إغلاق جعفر المدرسي؟")
+                .setPositiveButton("خروج", (dialog, which) -> finish())
+                .setNegativeButton("إلغاء", null)
+                .show();
             return;
         }
         super.onBackPressed();
