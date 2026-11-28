@@ -1590,8 +1590,8 @@ public class MainActivity extends Activity {
         PdfDocument doc=new PdfDocument();int width=842,height=595,margin=18,top=130,rh=22;
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(Color.BLACK);p.setTextAlign(Paint.Align.CENTER);
         Paint ln=new Paint(Paint.ANTI_ALIAS_FLAG);ln.setColor(Color.BLACK);ln.setStyle(Paint.Style.STROKE);
-        String[] hs={"م","اسم الطالب","محصلة أولى","الاختبار","مجموع الفصل الأول","محصلة ثانية","الاختبار النهائي","مجموع الفصل الثاني","المجموع السنوي"};
-        int[] ws={30,190,75,65,85,75,75,85,90}; int pageNo=0,index=0;
+        String[] hs={"م","اسم الطالب","محصلة أولى","الاختبار","مجموع الفصل الأول","محصلة ثانية","الاختبار النهائي","مجموع الفصل الثاني","المجموع السنوي","النتيجة"};
+        int[] ws={30,170,70,60,80,70,70,80,80,60}; int pageNo=0,index=0;
         android.content.SharedPreferences pref=getSharedPreferences("exam_header",MODE_PRIVATE);
         String rightText=pref.getString("right","الجمهورية اليمنية\\nوزارة التربية والتعليم\\nمحافظة إب");
         String leftText=pref.getString("left","مكتب التربية والتعليم\\nمديرية: ........\\nمدرسة: جعفر بن أبي طالب");
@@ -1608,7 +1608,8 @@ public class MainActivity extends Activity {
             int y=top+rh;
             while(index<students.size() && y+rh<height-48){
                 String[] st=students.get(index);String id=st[1];double m1=db.getMahsala(id,subject,1),e1=db.getExam(id,subject,1),m2=db.getMahsala(id,subject,2),e2=db.getExam(id,subject,2);double t1=m1+e1,t2=m2+e2;
-                String[] vals={String.valueOf(index+1),st[0],formatNumber(m1),formatNumber(e1),formatNumber(t1),formatNumber(m2),formatNumber(e2),formatNumber(t2),formatNumber(t1+t2)};
+                double annualTotal=t1+t2; String result=annualTotal>=50.0?"ناجح":"راسب";
+                String[] vals={String.valueOf(index+1),st[0],formatNumber(m1),formatNumber(e1),formatNumber(t1),formatNumber(m2),formatNumber(e2),formatNumber(t2),formatNumber(annualTotal),result};
                 x=width-25;for(int j=0;j<vals.length;j++){x-=ws[j];c.drawRect(x,y,x+ws[j],y+rh,ln);if(j==1){p.setTextAlign(Paint.Align.RIGHT);c.drawText(vals[j],x+ws[j]-5,y+15,p);p.setTextAlign(Paint.Align.CENTER);}else drawCenteredText(c,vals[j],x,y,ws[j],rh,p,8);}
                 y+=rh;index++;
             }
