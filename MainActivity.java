@@ -1507,6 +1507,9 @@ public class MainActivity extends Activity {
             else if("متأخر".equals(row[2]))values[2]+=count;
             else if("غائب بعذر".equals(row[2]))values[3]+=count;
         }
+        int sumPresent=0, sumAbsent=0, sumLate=0, sumExcused=0;
+        for (int[] t : totals.values()) { sumPresent+=t[0]; sumAbsent+=t[1]; sumLate+=t[2]; sumExcused+=t[3]; }
+        addCard("الإجمالي خلال الفترة", "حاضر: "+sumPresent+"\nغائب: "+sumAbsent+"\nمتأخر: "+sumLate+"\nغائب بعذر: "+sumExcused+"\nعدد الطلاب المسجلين في التقرير: "+totals.size());
         for(String id:totals.keySet()) {
             int[] t=totals.get(id);
             String student="";
