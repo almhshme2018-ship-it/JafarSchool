@@ -1313,31 +1313,20 @@ public class MainActivity extends Activity {
 
     void announcements() {
         page("🔔 الإعلانات");
-        if (admin()) {
-            Button add = btn("＋ إضافة إعلان");
-            content.addView(add, new LinearLayout.LayoutParams(-1, dp(52)));
-            add.setOnClickListener(v -> announcementDialog());
-        }
-
-        android.database.Cursor c = null;
-        try {
-            c = db.getReadableDatabase().rawQuery("SELECT title,body,date FROM announcements ORDER BY id DESC", null);
-            if (!c.moveToFirst()) {
-                addCard("الإعلانات", "لا توجد إعلانات.");
-                return;
-            }
-
-            do {
-                addCard(
-                    c.isNull(0) ? "" : c.getString(0),
-                    (c.isNull(1) ? "" : c.getString(1)) + "\nالتاريخ: " + (c.isNull(2) ? "" : c.getString(2))
-                );
-            } while (c.moveToNext());
-        } catch (Exception e) {
-            addCard("الإعلانات", "تعذر تحميل الإعلانات.");
-        } finally {
-            if (c != null) c.close();
-        }
+        if(admin()){Button add=btn("＋ إضافة إعلان");content.addView(add,new LinearLayout.LayoutParams(-1,dp(52)));add.setOnClickListener(v->announcementDialog());}
+        Cursor cursor=null;
+        try{
+            cursor=db.getReadableDatabase().rawQuery("SELECT title,body,date FROM announcements ORDER BY id DESC",null);
+            if(!cursor.moveToFirst()){addCard("الإعلانات","لا توجد إعلانات.");return;}
+            do{
+                LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(dp(15),dp(14),dp(15),dp(14));card.setBackground(rounded(WHITE,18));card.setElevation(dp(2));
+                card.addView(tv("📢 "+(cursor.isNull(0)?"":cursor.getString(0)),17,true));
+                card.addView(tv(cursor.isNull(1)?"":cursor.getString(1),14,false));
+                TextView date=tv("📅 "+(cursor.isNull(2)?"":cursor.getString(2)),12,false);date.setTextColor(Color.GRAY);card.addView(date);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(dp(3),dp(5),dp(3),dp(5));content.addView(card,lp);
+            }while(cursor.moveToNext());
+        }catch(Exception e){addCard("الإعلانات","تعذر تحميل الإعلانات.");}
+        finally{if(cursor!=null)cursor.close();}
     }
 
     void announcementDialog() {
