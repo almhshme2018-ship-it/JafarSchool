@@ -40,16 +40,6 @@ public class MainActivity extends Activity {
     final int RED = Color.rgb(190, 50, 50);
     final int ORANGE = Color.rgb(220, 130, 30);
 
-    final String[] SUBJECTS_7 = {
-        "القرآن الكريم",
-        "التربية الإسلامية",
-        "اللغة العربية",
-        "الرياضيات",
-        "العلوم",
-        "الاجتماعيات",
-        "اللغة الإنجليزية"
-    };
-
     final Stack<Runnable> navHistory = new Stack<>();
 
     @Override
@@ -274,7 +264,7 @@ public class MainActivity extends Activity {
 
     double annualStudentTotal(String studentId) {
         double total = 0;
-        for (String subject : SUBJECTS_7) {
+        for (String subject : db.subjects()) {
             total += db.getMahsala(studentId, subject, 1) + db.getExam(studentId, subject, 1);
             total += db.getMahsala(studentId, subject, 2) + db.getExam(studentId, subject, 2);
         }
@@ -753,7 +743,7 @@ public class MainActivity extends Activity {
             );
         }
 
-        double max = SUBJECTS_7.length * 100.0;
+        double max = db.subjects().length * 100.0;
         double percent = grandTotal / max * 100.0;
         boolean passed = allPass && percent >= 50;
 
@@ -990,7 +980,7 @@ public class MainActivity extends Activity {
             return;
         }
         Spinner subjectSpinner = new Spinner(this);
-        subjectSpinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, SUBJECTS_7));
+        subjectSpinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, db.subjects()));
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(8), dp(6), dp(8), dp(6));
@@ -1738,14 +1728,7 @@ public class MainActivity extends Activity {
             return Double.compare(totalB, totalA);
         });
 
-        ArrayList<String> activeSubjects = new ArrayList<>();
-        activeSubjects.add("القرآن الكريم");
-        activeSubjects.add("التربية الإسلامية");
-        activeSubjects.add("اللغة العربية");
-        activeSubjects.add("الرياضيات");
-        activeSubjects.add("العلوم");
-        activeSubjects.add("الاجتماعيات");
-        activeSubjects.add("اللغة الإنجليزية");
+        ArrayList<String> activeSubjects = new ArrayList<>(Arrays.asList(db.subjects()));
 
         PdfDocument document = new PdfDocument();
         int width = 842;
