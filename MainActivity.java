@@ -1147,7 +1147,19 @@ public class MainActivity extends Activity {
             return;
         }
 
-        addCard("عدد الطلاب", String.valueOf(students.size()));
+        int recorded = 0, missing = 0, absent = 0, late = 0, excused = 0;
+        for (String[] student : students) {
+            if (student == null || student.length < 2) continue;
+            String status = db.attendanceStatus(student[1], date);
+            if (status == null || status.isEmpty()) missing++;
+            else {
+                recorded++;
+                if ("غائب".equals(status)) absent++;
+                else if ("متأخر".equals(status)) late++;
+                else if ("غائب بعذر".equals(status)) excused++;
+            }
+        }
+        addCard("ملخص تسجيل اليوم", "الطلاب: " + students.size() + "\nتم التسجيل: " + recorded + "\nلم يسجل: " + missing + "\nغياب: " + absent + "\nتأخر: " + late + "\nغياب بعذر: " + excused);
 
         LinearLayout bulkActions = new LinearLayout(this);
         bulkActions.setOrientation(LinearLayout.HORIZONTAL);
